@@ -2,18 +2,13 @@
 
 ## Reporting a vulnerability
 
-If you believe you found a security issue in Outreach, please report it privately.
-
-- Preferred contact: **REPLACE_WITH_SECURITY_EMAIL** (set this to your real security contact)
-- Do not open a public GitHub issue for sensitive reports
+Please use GitHub's [private vulnerability reporting](https://github.com/Swastik-exe/outreach/security/advisories/new) to report security issues confidentially. Do not open a public issue for sensitive reports.
 
 Please include:
 
 1. A short description of the issue
 2. Steps to reproduce
-3. Impact assessment (what an attacker could do)
-4. Any suggested fix, if you have one
+3. Impact assessment
+4. Any suggested fix
 
-## Responsible disclosure
-
-We ask that you give us a reasonable time to investigate and fix the issue before any public disclosure. We will acknowledge receipt and keep you updated as we work through a fix.
+We will acknowledge receipt and coordinate a reasonable disclosure timeline while investigating and fixing the issue.
