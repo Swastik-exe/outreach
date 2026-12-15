@@ -65,6 +65,10 @@ docs/                         # Runbooks and ADRs
 - [brain.md](brain.md) — product and architecture notes
 - [DEPLOY-CHECKLIST.md](DEPLOY-CHECKLIST.md) — production env and deploy steps
 - [docs/](docs/) — runbooks and ADRs
+- [AUTOMATION.md](AUTOMATION.md) — automated process proof
+- [docs/DEMO.md](docs/DEMO.md) — 5-minute evaluator demo
+- [docs/runbooks/first-deploy.md](docs/runbooks/first-deploy.md) — first deploy and rollback
+- [docs/runbooks/keep-alive.md](docs/runbooks/keep-alive.md) — Render keep-alive guidance
 
 ## Deployment
 
