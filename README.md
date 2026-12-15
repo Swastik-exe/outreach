@@ -10,7 +10,7 @@ Full-stack job application tracker with resume scoring, inbound email parsing, a
 
 ## Stack
 
-- **Backend:** Java 21, Spring Boot 3, PostgreSQL, Redis, Flyway
+- **Backend:** Java 25 (LTS), Spring Boot 3.5, PostgreSQL, Redis, Flyway
 - **Frontend:** Next.js 15, TypeScript, Tailwind
 - **Storage:** Cloudflare R2 (S3-compatible)
 - **Payments:** Razorpay
@@ -19,7 +19,7 @@ Full-stack job application tracker with resume scoring, inbound email parsing, a
 
 ### Prerequisites
 
-- JDK 21, Maven (or use `./mvnw`)
+- JDK 25, Maven (or use `./mvnw`)
 - Node.js 20+
 - PostgreSQL 16 and Redis 7 (or Docker)
 

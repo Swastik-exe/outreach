@@ -8,8 +8,8 @@
 
 | Layer | Choice |
 |---|---|
-| Language | Java 21 |
-| Framework | Spring Boot 3.3.13 |
+| Language | Java 25 (LTS) |
+| Framework | Spring Boot 3.5.16 |
 | Build | Maven + wrapper |
 | DB | PostgreSQL 16 (Docker locally) |
 | Cache / Lock | Redis 7 (Docker locally) |
@@ -88,7 +88,7 @@ DTOs: `ProfileResponse`, `UpdateProfileRequest`, `SkillRequest`, `SkillResponse`
 
 | Task | Decision | Rationale |
 |---|---|---|
-| T1 | Spring Boot 3.3.13 (not 3.2.x) | `flyway-database-postgresql` requires Flyway 10+; SB 3.2 ships Flyway 9. |
+| T1 | Spring Boot 3.5.16 (upgraded from 3.3.13 for Java 25 support) | Preserves the Flyway 10+ compatibility required by `flyway-database-postgresql`. |
 | T2 | Java enum constants lowercase (`local`, `pass_holder`, …) | Must match PostgreSQL enum string values exactly for `@JdbcType(PostgreSQLEnumJdbcType.class)`. |
 | T2 | `@Version` on `CareerHealthScore.version` | Enables JPA optimistic locking; service layer catches `OptimisticLockingFailureException` and retries (D10). |
 | T3 | `SessionCreationPolicy.IF_REQUIRED` | OAuth2 authorization code flow needs a short-lived session to store state. JWT handles all other auth; session is abandoned after token issuance. |
@@ -308,7 +308,7 @@ All six findings fixed; `mvn test` exits green (37 passed, 1 skipped).
 **P0 — GlobalExceptionHandler: `DataIntegrityViolationException` → 409**
 Added `@ExceptionHandler(DataIntegrityViolationException.class)` returning HTTP 409 with a generic message. The local catch in `ApplicationService.create()` still provides a friendlier message; the global handler is the backstop for all other constraint violations.
 
-**P0 — Surefire Mockito self-attach (Java 21 / WSL)**
+**P0 — Surefire Mockito self-attach (Java 25 / WSL)**
 Added `maven-surefire-plugin` with `argLine: -XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true --add-opens java.base/java.lang=ALL-UNNAMED`.  
 `OutreachApplicationTests.contextLoads` annotated `@Disabled` — it is a full-infra integration test (needs live Postgres + Redis + env vars); score-engine unit tests (37) all pass clean.
 
@@ -652,7 +652,7 @@ List endpoints return Page { content, totalElements, ... }
 **Architecture:** Backend = Docker container on Render (built from repo `Dockerfile`). Frontend = Vercel (native Next.js build, `frontend/` as project root). Both auto-deploy on push to `main` via GitHub Actions triggering a Render deploy hook / Vercel CLI deploy respectively.
 
 **New files:**
-- `Dockerfile` — multi-stage: `eclipse-temurin:21-jdk` build stage (Maven wrapper, cached `dependency:go-offline` layer) → `eclipse-temurin:21-jre-alpine` runtime stage, non-root `spring` user, `ENTRYPOINT` reads `$PORT` (Render injects it) and also passes `-Dserver.port=${PORT:-8080}` explicitly.
+- `Dockerfile` — multi-stage: `eclipse-temurin:25-jdk` build stage (Maven wrapper, cached `dependency:go-offline` layer) → `eclipse-temurin:25-jre-alpine` runtime stage, non-root `spring` user, `ENTRYPOINT` reads `$PORT` (Render injects it) and also passes `-Dserver.port=${PORT:-8080}` explicitly.
 - `.dockerignore` — excludes `frontend/`, `target/`, `.git/`, `.env*` from the build context.
 - `render.yaml` — Blueprint spec: Docker web service, `healthCheckPath: /actuator/health`, `SPRING_PROFILES_ACTIVE=prod` / `COOKIE_SECURE=true` / `REDIS_SSL=true` hardcoded (not secrets), every real secret marked `sync: false` (Render forces manual dashboard entry, never stored in git).
 - `.github/workflows/deploy-backend.yml` — on push to `main` (path-filtered to backend files) → `curl` the `RENDER_DEPLOY_HOOK_URL` secret. Render itself builds the Docker image from the Dockerfile; the Action does not build/push an image.
@@ -661,7 +661,7 @@ List endpoints return Page { content, totalElements, ... }
 **Non-obvious choices:**
 - Render deploy hook (not a GHA Docker build+push) — Render already builds from the connected repo/Dockerfile on every hook call, so building a second image in CI would be redundant work and require a registry we don't otherwise need.
 - Vercel CLI (`vercel pull/build/deploy`) instead of a marketplace GitHub Action — CLI is Vercel's own officially documented method, is auditable inline in the workflow file, and needs no third-party action trust.
-- `eclipse-temurin:21-jdk` (Debian, not Alpine) for the **build** stage only — the Maven wrapper script (`mvnw`) relies on shell features that are unreliable on Alpine's `ash`; the **runtime** stage still uses `-jre-alpine` since it only needs `sh -c` for `$PORT` substitution.
+- `eclipse-temurin:25-jdk` (Debian, not Alpine) for the **build** stage only — the Maven wrapper script (`mvnw`) relies on shell features that are unreliable on Alpine's `ash`; the **runtime** stage still uses `-jre-alpine` since it only needs `sh -c` for `$PORT` substitution.
 - `render.yaml` hardcodes only genuinely non-secret flags (`SPRING_PROFILES_ACTIVE`, `COOKIE_SECURE`, `REDIS_SSL`); every credential is `sync: false` so Render's dashboard is the sole place secrets are ever typed.
 
 **Pre-deploy checklist (verified Jul 2026):**

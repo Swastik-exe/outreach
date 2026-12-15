@@ -3,7 +3,7 @@
 # Render builds this directly from the repo (see render.yaml) — no external registry needed.
 
 # ---- Build stage ------------------------------------------------------------
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:25-jdk AS build
 WORKDIR /app
 
 # Cache Maven deps in their own layer — only re-downloaded when pom.xml changes.
@@ -21,7 +21,7 @@ COPY src/ src/
 RUN ./mvnw -B clean package -DskipTests
 
 # ---- Runtime stage -----------------------------------------------------------
-FROM eclipse-temurin:21-jre-alpine AS runtime
+FROM eclipse-temurin:25-jre-alpine AS runtime
 WORKDIR /app
 
 # Non-root user — containers should never run as root.
