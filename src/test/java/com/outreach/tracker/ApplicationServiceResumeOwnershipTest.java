@@ -1,6 +1,7 @@
 package com.outreach.tracker;
 
 import com.outreach.common.exception.NotFoundException;
+import com.outreach.common.exception.ConflictException;
 import com.outreach.resume.ResumeRepository;
 import com.outreach.score.CareerHealthScoreRepository;
 import com.outreach.score.ScoreService;
@@ -14,6 +15,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -78,5 +81,43 @@ class ApplicationServiceResumeOwnershipTest {
 
         assertThrows(NotFoundException.class, () -> service.update(appId, userA, req));
         verify(appRepo, never()).save(any());
+    }
+
+    @Test
+    void undo_rejectsSecondUndo() {
+        UUID appId = UUID.fromString("dddddddd-dddd-dddd-dddd-dddddddddddd");
+        Application owned = Application.builder()
+                .id(appId)
+                .company("Acme")
+                .companyCanonical("acme")
+                .role("SDE")
+                .roleCanonical("sde")
+                .appliedDate(LocalDate.of(2026, 1, 15))
+                .currentStatus(AppStatus.interview_scheduled)
+                .build();
+        when(appRepo.findByIdAndUserId(appId, userA)).thenReturn(Optional.of(owned));
+        when(timelineRepo.findByApplicationIdOrderByOccurredAtAsc(appId)).thenReturn(List.of(
+                ApplicationTimeline.builder()
+                        .status(AppStatus.applied)
+                        .createdBy("user")
+                        .occurredAt(OffsetDateTime.now().minusMinutes(10))
+                        .build(),
+                ApplicationTimeline.builder()
+                        .status(AppStatus.interview_scheduled)
+                        .createdBy("user")
+                        .occurredAt(OffsetDateTime.now().minusMinutes(5))
+                        .build()));
+
+        assertThrows(ConflictException.class,
+                () -> service.undoAutopilot(appId, userA));
+    }
+
+    @Test
+    void undo_rejectsForeignApplication() {
+        UUID appId = UUID.fromString("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee");
+        when(appRepo.findByIdAndUserId(appId, userA)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class,
+                () -> service.undoAutopilot(appId, userA));
     }
 }

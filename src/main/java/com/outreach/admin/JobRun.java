@@ -39,4 +39,10 @@ public class JobRun {
 
     @Column(nullable = false)
     private Integer attempt;
+
+    @Column(name = "next_attempt_at")
+    private OffsetDateTime nextAttemptAt;
+
+    @Column(name = "dead_lettered_at")
+    private OffsetDateTime deadLetteredAt;
 }

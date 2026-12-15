@@ -36,5 +36,20 @@ class ScheduledJobRunnerTest {
         assertDoesNotThrow(() -> runner.run("test-job",
                 () -> { throw new IllegalStateException("failure"); }, null));
         verify(failedJobTracker).recordFailure("test-job");
+        verify(jobRunService).scheduleRetry(run.getId(), 1, "failure");
+    }
+
+    @Test
+    void deadLettersFailureAfterFourthAttempt() {
+        ScheduledJobRunner runner = new ScheduledJobRunner(
+                failedJobTracker, jobRunService, emailNotificationService);
+        JobRun run = new JobRun();
+        run.setId(java.util.UUID.randomUUID());
+        when(jobRunService.start("test-job", 4)).thenReturn(run);
+
+        assertDoesNotThrow(() -> runner.run("test-job",
+                () -> { throw new IllegalStateException("final failure"); }, null, 4));
+
+        verify(jobRunService).deadLetter(run.getId());
     }
 }

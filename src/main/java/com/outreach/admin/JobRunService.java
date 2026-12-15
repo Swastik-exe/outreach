@@ -33,4 +33,35 @@ public class JobRunService {
             jobRunRepository.save(run);
         });
     }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void scheduleRetry(UUID id, int attempt, String errorSummary) {
+        jobRunRepository.findById(id).ifPresent(run -> {
+            run.setFinishedAt(OffsetDateTime.now());
+            run.setStatus("FAILED");
+            run.setErrorSummary(errorSummary);
+            long delayMinutes = switch (attempt) {
+                case 1 -> 1L;
+                case 2 -> 5L;
+                default -> 15L;
+            };
+            run.setNextAttemptAt(OffsetDateTime.now().plusMinutes(delayMinutes));
+            jobRunRepository.save(run);
+        });
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public boolean claimRetry(UUID id, OffsetDateTime now) {
+        return jobRunRepository.claimRetry(id, now) == 1;
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void deadLetter(UUID id) {
+        jobRunRepository.findById(id).ifPresent(run -> {
+            run.setStatus("DEAD_LETTER");
+            run.setDeadLetteredAt(OffsetDateTime.now());
+            run.setNextAttemptAt(null);
+            jobRunRepository.save(run);
+        });
+    }
 }

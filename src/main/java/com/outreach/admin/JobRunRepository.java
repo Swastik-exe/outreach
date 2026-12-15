@@ -28,4 +28,17 @@ public interface JobRunRepository extends JpaRepository<JobRun, UUID> {
     @Modifying
     @Query("DELETE FROM JobRun j WHERE j.startedAt < :cutoff")
     int deleteOlderThan(@Param("cutoff") OffsetDateTime cutoff);
+
+    List<JobRun> findByStatusAndAttemptLessThanAndNextAttemptAtLessThanEqual(
+            String status, int attempt, OffsetDateTime nextAttemptAt);
+
+    @Modifying
+    @Query("""
+            UPDATE JobRun j
+            SET j.status = 'RETRYING'
+            WHERE j.id = :id
+              AND j.status = 'FAILED'
+              AND j.nextAttemptAt <= :now
+            """)
+    int claimRetry(@Param("id") UUID id, @Param("now") OffsetDateTime now);
 }

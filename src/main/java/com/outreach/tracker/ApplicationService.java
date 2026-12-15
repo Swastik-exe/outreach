@@ -183,6 +183,12 @@ public class ApplicationService {
      */
     @Transactional
     public ApplicationResponse updateStatus(UUID id, UUID userId, StatusUpdateRequest req) {
+        return updateStatus(id, userId, req, "user");
+    }
+
+    @Transactional
+    public ApplicationResponse updateStatus(UUID id, UUID userId,
+                                           StatusUpdateRequest req, String actor) {
         Application app = requireOwned(id, userId);
 
         AppStatus newStatus = StatusMachine.parse(req.status());
@@ -199,7 +205,13 @@ public class ApplicationService {
         app = appRepo.save(app);
 
         // Append — never overwrite — timeline (FR-4.4)
-        appendTimeline(app, newStatus, req.notes(), "user");
+        String createdBy = actor == null ? "user" : actor.toLowerCase();
+        if (!createdBy.equals("user")
+                && !createdBy.equals("autopilot")
+                && !createdBy.equals("system")) {
+            throw new BadRequestException("Unknown timeline actor");
+        }
+        appendTimeline(app, newStatus, req.notes(), createdBy);
 
         scoreService.markStale(userId);
         return toResponse(app, true);
@@ -222,12 +234,12 @@ public class ApplicationService {
         List<ApplicationTimeline> entries =
                 timelineRepo.findByApplicationIdOrderByOccurredAtAsc(id);
         if (entries.size() < 2) {
-            throw new BadRequestException("No autopilot change available to undo");
+            throw new ConflictException("No autopilot change available to undo");
         }
 
         ApplicationTimeline latest = entries.get(entries.size() - 1);
         if (!"autopilot".equals(latest.getCreatedBy())) {
-            throw new BadRequestException("The latest status change was not made by autopilot");
+            throw new ConflictException("The latest status change was not made by autopilot");
         }
         if (latest.getOccurredAt() == null
                 || latest.getOccurredAt().isBefore(OffsetDateTime.now().minusDays(7))) {

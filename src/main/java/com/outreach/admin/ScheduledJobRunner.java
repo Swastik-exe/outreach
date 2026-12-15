@@ -12,6 +12,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 /**
  * Wraps {@code @Scheduled} job bodies — logs + increments {@link FailedJobTracker} on throw
@@ -21,6 +22,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 @RequiredArgsConstructor
 public class ScheduledJobRunner {
+
+    private static final int MAX_ATTEMPTS = 4;
 
     private final FailedJobTracker failedJobTracker;
     private final JobRunService jobRunService;
@@ -37,16 +40,34 @@ public class ScheduledJobRunner {
 
     private final ConcurrentHashMap<String, java.time.Instant> alertTimes =
             new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Runnable> registeredTasks =
+            new ConcurrentHashMap<>();
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();
 
     public void run(String jobName, Runnable task) {
-        run(jobName, task, null);
+        run(jobName, task, null, 1);
     }
 
     public void run(String jobName, Runnable task, Integer itemsProcessed) {
-        JobRun run = jobRunService.start(jobName, 1);
+        run(jobName, task, itemsProcessed, 1);
+    }
+
+    public void runWithAssertion(String jobName, Runnable task,
+                                 Supplier<String> assertion) {
+        run(jobName, () -> {
+            task.run();
+            String assertionError = assertion.get();
+            if (assertionError != null && !assertionError.isBlank()) {
+                throw new IllegalStateException(assertionError);
+            }
+        }, null);
+    }
+
+    public void run(String jobName, Runnable task, Integer itemsProcessed, int attempt) {
+        registeredTasks.put(jobName, task);
+        JobRun run = jobRunService.start(jobName, attempt);
         try {
             task.run();
             jobRunService.finish(run.getId(), "SUCCESS", itemsProcessed, null);
@@ -55,10 +76,25 @@ public class ScheduledJobRunner {
         } catch (Exception e) {
             String summary = sanitizeError(e.getMessage());
             log.error("[ScheduledJob] {} failed: {}", jobName, summary, e);
-            jobRunService.finish(run.getId(), "FAILED", itemsProcessed, summary);
+            if (attempt < MAX_ATTEMPTS) {
+                jobRunService.scheduleRetry(run.getId(), attempt, summary);
+            } else {
+                jobRunService.deadLetter(run.getId());
+            }
             failedJobTracker.recordFailure(jobName);
             alert(jobName, summary);
         }
+    }
+
+    public boolean rerun(String jobName, int attempt) {
+        Runnable task = registeredTasks.get(jobName);
+        if (task == null) return false;
+        run(jobName, task, null, attempt);
+        return true;
+    }
+
+    public boolean hasRegisteredTask(String jobName) {
+        return registeredTasks.containsKey(jobName);
     }
 
     private void alert(String jobName, String summary) {
