@@ -25,7 +25,9 @@ FROM eclipse-temurin:25-jre-alpine AS runtime
 WORKDIR /app
 
 # Non-root user — containers should never run as root.
-RUN addgroup -S spring && adduser -S spring -G spring
+RUN addgroup -S spring && adduser -S spring -G spring \
+    && mkdir -p /app/storage \
+    && chown spring:spring /app/storage
 COPY --from=build /app/target/*.jar app.jar
 RUN chown spring:spring app.jar
 USER spring
