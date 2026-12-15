@@ -1,6 +1,8 @@
 package com.outreach.tracker.inbound;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.outreach.ai.AiInteractionLogger;
+import com.outreach.ai.provider.AiTextResponse;
 import com.outreach.ai.provider.AiRouter;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -19,7 +21,7 @@ class EmailParsePrivacyTest {
     @Test
     void noConsentNeverCallsExternalAi() {
         AiRouter aiRouter = mock(AiRouter.class);
-        EmailParseService service = new EmailParseService(aiRouter, new ObjectMapper());
+        EmailParseService service = service(aiRouter);
 
         EmailParseResult result = service.parse(
                 "Interview at Acme",
@@ -34,8 +36,10 @@ class EmailParsePrivacyTest {
     void consentPathSendsRedactedPrompt() {
         AiRouter aiRouter = mock(AiRouter.class);
         when(aiRouter.analyzeEmailText(anyString(), anyBoolean()))
-                .thenReturn("{\"company\":\"Acme\",\"role\":\"Engineer\",\"appliedDate\":\"2026-07-01\",\"confidence\":0.95}");
-        EmailParseService service = new EmailParseService(aiRouter, new ObjectMapper());
+                .thenReturn(new AiTextResponse(
+                        "{\"company\":\"Acme\",\"role\":\"Engineer\",\"appliedDate\":\"2026-07-01\",\"confidence\":0.95}",
+                        "gemini", "gemini-1.5-flash", 100, 25));
+        EmailParseService service = service(aiRouter);
 
         EmailParseResult result = service.parse(
                 "Interview at Acme",
@@ -54,7 +58,7 @@ class EmailParsePrivacyTest {
         AiRouter aiRouter = mock(AiRouter.class);
         when(aiRouter.analyzeEmailText(anyString(), anyBoolean()))
                 .thenThrow(new RuntimeException("provider unavailable"));
-        EmailParseService service = new EmailParseService(aiRouter, new ObjectMapper());
+        EmailParseService service = service(aiRouter);
 
         EmailParseResult result = service.parse(
                 "Software Engineer at Acme",
@@ -62,5 +66,28 @@ class EmailParsePrivacyTest {
                 true);
 
         assertTrue("regex".equals(result.source()));
+    }
+
+    @Test
+    void quoteAndSignatureAreNotIncludedInAiPrompt() {
+        AiRouter aiRouter = mock(AiRouter.class);
+        when(aiRouter.analyzeEmailText(anyString(), anyBoolean()))
+                .thenReturn(new AiTextResponse(
+                        "{\"company\":\"Acme\",\"role\":\"Engineer\",\"appliedDate\":null,\"confidence\":0.8}",
+                        "gemini", "gemini-1.5-flash", 100, 25));
+        EmailParseService service = service(aiRouter);
+
+        service.parse("Application at Acme",
+                "Thanks for applying.\nRegards,\nJane Candidate\nOn Monday, someone wrote:\nquoted old text",
+                true);
+
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        verify(aiRouter).analyzeEmailText(prompt.capture(), anyBoolean());
+        assertFalse(prompt.getValue().contains("Jane Candidate"));
+        assertFalse(prompt.getValue().contains("quoted old text"));
+    }
+
+    private static EmailParseService service(AiRouter aiRouter) {
+        return new EmailParseService(aiRouter, mock(AiInteractionLogger.class), new ObjectMapper());
     }
 }

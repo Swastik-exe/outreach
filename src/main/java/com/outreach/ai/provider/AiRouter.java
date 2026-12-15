@@ -96,12 +96,13 @@ public class AiRouter {
         return ruleBased.analyze(redactedRequest);
     }
 
-    public String analyzeEmailText(String prompt, boolean externalAiAllowed) {
+    public AiTextResponse analyzeEmailText(String prompt, boolean externalAiAllowed) {
         if (!externalAiAllowed) return null;
         if (gemini.isEnabled() && !budget.isExhausted("gemini")) {
             try {
                 String redacted = PiiRedactor.redact(prompt);
-                String response = gemini.analyzeText(redacted);
+                AiTextResponse response = gemini.analyzeText(redacted);
+                budget.consume("gemini", response.inputTokens() + response.outputTokens());
                 return response;
             } catch (Exception e) {
                 log.warn("Gemini email parse failed: {}", e.getMessage());
@@ -110,7 +111,9 @@ public class AiRouter {
         if (groq.isEnabled() && !budget.isExhausted("groq")) {
             try {
                 String redacted = PiiRedactor.redact(prompt);
-                return groq.analyzeText(redacted);
+                AiTextResponse response = groq.analyzeText(redacted);
+                budget.consume("groq", response.inputTokens() + response.outputTokens());
+                return response;
             } catch (Exception e) {
                 log.warn("Groq email parse failed: {}", e.getMessage());
             }

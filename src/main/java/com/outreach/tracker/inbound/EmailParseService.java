@@ -2,6 +2,8 @@ package com.outreach.tracker.inbound;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.outreach.ai.AiInteractionLogger;
+import com.outreach.ai.provider.AiTextResponse;
 import com.outreach.ai.provider.AiRouter;
 import com.outreach.ai.provider.PiiRedactor;
 import com.outreach.ai.provider.PromptSanitizer;
@@ -12,6 +14,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -54,18 +57,26 @@ public class EmailParseService {
             """;
 
     private final AiRouter aiRouter;
+    private final AiInteractionLogger interactionLogger;
     private final ObjectMapper mapper;
 
-    public EmailParseService(AiRouter aiRouter, ObjectMapper mapper) {
+    public EmailParseService(AiRouter aiRouter, AiInteractionLogger interactionLogger,
+                             ObjectMapper mapper) {
         this.aiRouter = aiRouter;
+        this.interactionLogger = interactionLogger;
         this.mapper = mapper;
     }
 
     public EmailParseResult parse(String subject, String bodyText) {
-        return parse(subject, bodyText, false);
+        return parse(subject, bodyText, false, null);
     }
 
     public EmailParseResult parse(String subject, String bodyText, boolean externalAiAllowed) {
+        return parse(subject, bodyText, externalAiAllowed, null);
+    }
+
+    public EmailParseResult parse(String subject, String bodyText, boolean externalAiAllowed,
+                                  UUID userId) {
         // Sanitize inputs
         String safeSubject = sanitize(subject, 200);
         String safeBody    = sanitize(bodyText, 2000);
@@ -76,11 +87,23 @@ public class EmailParseService {
         if (externalAiAllowed) {
             String prompt = PARSE_PROMPT.formatted(safeSubject,
                     safeBody.substring(0, Math.min(safeBody.length(), 1000)));
+            long start = System.currentTimeMillis();
+            AiTextResponse response = null;
+            boolean success = false;
             try {
-                String text = aiRouter.analyzeEmailText(prompt, true);
-                if (text != null) return parseAiJson(text, "ai");
+                response = aiRouter.analyzeEmailText(prompt, true);
+                if (response != null) {
+                    EmailParseResult result = parseAiJson(response.text(), "ai");
+                    success = true;
+                    return result;
+                }
             } catch (Exception e) {
                 log.warn("External email parse failed: {}", e.getMessage());
+            } finally {
+                if (response != null) {
+                    interactionLogger.logText(userId, "inbound_email_parse", response,
+                            System.currentTimeMillis() - start, success);
+                }
             }
         }
         return parseWithRegex(safeSubject, safeBody);
@@ -92,7 +115,7 @@ public class EmailParseService {
         // Extract the JSON object from the text (might have surrounding prose)
         int start = text.indexOf('{');
         int end   = text.lastIndexOf('}');
-        if (start < 0 || end < 0) throw new RuntimeException("No JSON found in AI response");
+        if (start < 0 || end < 0) throw new IllegalArgumentException("No JSON found in AI response");
 
         JsonNode json = mapper.readTree(text.substring(start, end + 1));
         String company   = json.path("company").isNull()     ? null : json.path("company").asText(null);
@@ -159,7 +182,11 @@ public class EmailParseService {
         // ISO date first
         Matcher iso = DATE_ISO.matcher(text);
         if (iso.find()) {
-            try { return LocalDate.parse(iso.group(1)); } catch (Exception ignored) {}
+            try {
+                return LocalDate.parse(iso.group(1));
+            } catch (DateTimeParseException e) {
+                log.debug("Ignoring invalid ISO date while parsing inbound email");
+            }
         }
         // Wordy date: "27 June 2026"
         Matcher wordy = DATE_WORDS.matcher(text);
@@ -169,7 +196,9 @@ public class EmailParseService {
                         wordy.group(1) + " " + wordy.group(2) + " " + wordy.group(3),
                         DateTimeFormatter.ofPattern("d MMMM yyyy")
                 );
-            } catch (Exception ignored) {}
+            } catch (DateTimeParseException e) {
+                log.debug("Ignoring invalid written date while parsing inbound email");
+            }
         }
         return null;
     }
@@ -192,6 +221,7 @@ public class EmailParseService {
             String stripped = line.strip();
             if (stripped.startsWith(">")) break;
             if (stripped.matches("(?i)on .* wrote:\\s*")) break;
+            if (stripped.matches("(?i)(--\\s*|(?:best|kind|regards|thanks|thank you|sincerely)[,!]?\\s*)")) break;
             if (stripped.matches("(?i)(?:from|sent|to|subject):.*")) continue;
             visible.append(line).append('\n');
         }

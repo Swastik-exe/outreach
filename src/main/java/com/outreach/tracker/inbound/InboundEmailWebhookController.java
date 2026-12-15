@@ -1,5 +1,6 @@
 package com.outreach.tracker.inbound;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.outreach.common.ApiResponse;
 import com.outreach.tracker.inbound.dto.InboundWebhookPayload;
@@ -9,6 +10,7 @@ import com.outreach.tracker.Application;
 import com.outreach.tracker.Canonicalizer;
 import com.outreach.tracker.dto.StatusUpdateRequest;
 import com.outreach.notification.NotificationService;
+import com.outreach.admin.AutomationSettingsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -58,6 +60,7 @@ public class InboundEmailWebhookController {
     private final ApplicationRepository       applicationRepository;
     private final ApplicationService          applicationService;
     private final NotificationService         notificationService;
+    private final AutomationSettingsService automationSettingsService;
 
     @PostMapping("/webhook")
     public ResponseEntity<ApiResponse<Void>> receive(
@@ -117,14 +120,16 @@ public class InboundEmailWebhookController {
         EmailParseResult parsed = parseService.parse(
                 subject,
                 bodyText,
-                user.getAiProcessingConsentAt() != null);
+                user.getAiProcessingConsentAt() != null,
+                userId);
 
         // ── 7. Persist raw payload (will be TTL-purged after confirm/discard) ──
         String rawPayloadJson;
         try {
             rawPayloadJson = objectMapper.writeValueAsString(payload);
-        } catch (Exception e) {
-            rawPayloadJson = "{\"error\":\"serialize failed\"}";
+        } catch (JsonProcessingException e) {
+            log.error("Could not serialize inbound email payload for user={}", userId, e);
+            throw new IllegalStateException("Could not persist inbound email payload", e);
         }
 
         InboundEmailDraft draft = InboundEmailDraft.builder()
@@ -140,7 +145,9 @@ public class InboundEmailWebhookController {
 
         draftRepo.save(draft);
 
-        if (Boolean.TRUE.equals(user.getInboxAutopilotEnabled())
+        boolean autopilotAllowed = automationSettingsService.isOutboundEnabled()
+                && Boolean.TRUE.equals(user.getInboxAutopilotEnabled());
+        if (autopilotAllowed
                 && parsed.confidence() != null
                 && parsed.confidence().compareTo(java.math.BigDecimal.valueOf(0.90)) >= 0
                 && parsed.company() != null
@@ -156,7 +163,7 @@ public class InboundEmailWebhookController {
             }
         }
 
-        if (Boolean.TRUE.equals(user.getInboxAutopilotEnabled())
+        if (autopilotAllowed
                 && parsed.confidence() != null
                 && parsed.confidence().compareTo(java.math.BigDecimal.valueOf(0.90)) >= 0) {
             applyAutopilotStatusUpdate(userId, parsed.company(), subject, bodyText);

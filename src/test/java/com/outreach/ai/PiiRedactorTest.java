@@ -59,4 +59,37 @@ class PiiRedactorTest {
         assertTrue(PiiRedactor.redact(text).contains("2026"));
         assertTrue(PiiRedactor.redact(text).contains("7.09"));
     }
+
+    @Test
+    void redactsAddressesPinsAndPhoneVariants() {
+        String text = """
+                Address: 42 5th Main Road, Bengaluru 560001
+                Mobile +91 98765 43210
+                Landline 09876543210
+                Alternate 98xxx xxxxx
+                International +44 20 7946 0958
+                Aadhaar 1234 5678 9012
+                PAN ABCDE1234F
+                DOB 12-08-2001
+                DOB: August 12, 2001
+                Footer jane@example.com
+                """;
+        String redacted = PiiRedactor.redact(text);
+        assertFalse(redacted.contains("560001"));
+        assertFalse(redacted.contains("98765"));
+        assertFalse(redacted.contains("09876543210"));
+        assertFalse(redacted.contains("jane@example.com"));
+    }
+
+    @Test
+    void preservesNonPiiTechnicalValues() {
+        String text = "CGPA 7.09, 2026, 85%, C++, Node.js 20, careers.google.com";
+        String redacted = PiiRedactor.redact(text);
+        assertTrue(redacted.contains("CGPA 7.09"));
+        assertTrue(redacted.contains("2026"));
+        assertTrue(redacted.contains("85%"));
+        assertTrue(redacted.contains("C++"));
+        assertTrue(redacted.contains("Node.js 20"));
+        assertTrue(redacted.contains("careers.google.com"));
+    }
 }
