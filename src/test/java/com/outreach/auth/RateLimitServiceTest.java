@@ -31,9 +31,13 @@ class RateLimitServiceTest {
     }
 
     @Test
-    void checkLoginRateLimit_failsOpenWhenRedisDown() {
+    void checkLoginRateLimit_failsClosedWhenRedisDown() {
         when(redis.opsForValue()).thenThrow(new RedisConnectionFailureException("Connection refused"));
-        assertDoesNotThrow(() -> service.checkLoginRateLimit("user@example.com", "127.0.0.1"));
+        for (int i = 0; i < 5; i++) {
+            service.recordFailedLogin("redis-down@example.com", "127.0.0.2");
+        }
+        assertThrows(TooManyRequestsException.class,
+                () -> service.checkLoginRateLimit("redis-down@example.com", "127.0.0.2"));
     }
 
     @Test

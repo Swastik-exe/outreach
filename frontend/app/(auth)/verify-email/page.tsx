@@ -11,6 +11,7 @@ import {
   authLabelClass,
   authPrimaryBtnClass,
 } from '@/components/AuthShell';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 
 function VerifyForm() {
   const searchParams = useSearchParams();
@@ -27,6 +28,7 @@ function VerifyForm() {
   );
   const [resendMsg, setResendMsg] = useState('');
   const [resending, setResending] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
   const autoVerifyRan = useRef(false);
 
   const verifyToken = useCallback(
@@ -69,7 +71,10 @@ function VerifyForm() {
     e.preventDefault();
     setResendMsg('');
     setResending(true);
-    const res = await api.post('/auth/resend-verification', { email: email.trim() });
+    const res = await api.post('/auth/resend-verification', {
+      email: email.trim(),
+      turnstileToken,
+    });
     setResending(false);
     if (res.success) {
       setResendMsg('Sent — check spam too.');
@@ -156,6 +161,7 @@ function VerifyForm() {
           </form>
 
           <form onSubmit={handleResend} className="w-full mt-4 text-left">
+            <TurnstileWidget onToken={setTurnstileToken} />
             <p className="text-[13px] text-dim mb-2">
               Didn&apos;t get it?{' '}
               <button

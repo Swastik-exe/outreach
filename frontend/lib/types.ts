@@ -35,10 +35,17 @@ export interface LoginRequest {
 export interface RegisterRequest {
   email: string;
   password: string;
+  turnstileToken?: string;
 }
 
 export interface ForgotPasswordRequest {
   email: string;
+  turnstileToken?: string;
+}
+
+export interface ResendVerificationRequest {
+  email: string;
+  turnstileToken?: string;
 }
 
 export interface ResetPasswordRequest {

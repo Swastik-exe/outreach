@@ -107,6 +107,9 @@ public class StartupValidator implements ApplicationRunner {
 
 
         if (isProd()) {
+            if (isBlank(System.getenv("TURNSTILE_SECRET_KEY"))) {
+                log.warn("Production warning: TURNSTILE_SECRET_KEY is unset; bot verification is disabled.");
+            }
 
             for (String key : REQUIRED_PROD) {
 

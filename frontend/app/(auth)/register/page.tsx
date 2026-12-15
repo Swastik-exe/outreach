@@ -11,6 +11,7 @@ import {
   authLabelClass,
   authPrimaryBtnClass,
 } from '@/components/AuthShell';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -19,12 +20,13 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const result = await register({ email, password });
+    const result = await register({ email, password, turnstileToken });
     setLoading(false);
     if (result.error) {
       setError(result.error);
@@ -103,6 +105,8 @@ export default function RegisterPage() {
             placeholder="you@example.com"
           />
         </label>
+
+        <TurnstileWidget onToken={setTurnstileToken} />
 
         <label>
           <span className={authLabelClass}>Password</span>
