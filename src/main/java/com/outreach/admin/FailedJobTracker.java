@@ -26,6 +26,11 @@ public class FailedJobTracker {
         }
     }
 
+    public void recordSuccess(String jobName) {
+        // Success stays silent; Redis failure counter is not cleared here
+        // so existing admin counter semantics remain unchanged.
+    }
+
     public long getCount() {
         try {
             String val = redis.opsForValue().get(REDIS_KEY);

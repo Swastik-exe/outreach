@@ -1,8 +1,17 @@
 package com.outreach.admin;
 
+import com.outreach.auth.EmailNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Wraps {@code @Scheduled} job bodies — logs + increments {@link FailedJobTracker} on throw
@@ -14,13 +23,94 @@ import org.springframework.stereotype.Component;
 public class ScheduledJobRunner {
 
     private final FailedJobTracker failedJobTracker;
+    private final JobRunService jobRunService;
+    private final EmailNotificationService emailNotificationService;
+
+    @Value("${app.alert.admin-email:}")
+    private String adminEmail;
+
+    @Value("${app.alert.webhook-url:}")
+    private String alertWebhookUrl;
+
+    @Value("${app.alert.heartbeat-base-url:}")
+    private String heartbeatBaseUrl;
+
+    private final ConcurrentHashMap<String, java.time.Instant> alertTimes =
+            new ConcurrentHashMap<>();
+    private final HttpClient http = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .build();
 
     public void run(String jobName, Runnable task) {
+        run(jobName, task, null);
+    }
+
+    public void run(String jobName, Runnable task, Integer itemsProcessed) {
+        JobRun run = jobRunService.start(jobName, 1);
         try {
             task.run();
+            jobRunService.finish(run.getId(), "SUCCESS", itemsProcessed, null);
+            failedJobTracker.recordSuccess(jobName);
+            pingHeartbeat(jobName);
         } catch (Exception e) {
-            log.error("[ScheduledJob] {} failed: {}", jobName, e.getMessage(), e);
+            String summary = sanitizeError(e.getMessage());
+            log.error("[ScheduledJob] {} failed: {}", jobName, summary, e);
+            jobRunService.finish(run.getId(), "FAILED", itemsProcessed, summary);
             failedJobTracker.recordFailure(jobName);
+            alert(jobName, summary);
         }
+    }
+
+    private void alert(String jobName, String summary) {
+        java.time.Instant now = java.time.Instant.now();
+        java.time.Instant previous = alertTimes.get(jobName);
+        if (previous != null && previous.plusSeconds(3600).isAfter(now)) {
+            return;
+        }
+        alertTimes.put(jobName, now);
+        log.error("[Automation Alert] job={} error={}", jobName, summary);
+        if (adminEmail != null && !adminEmail.isBlank()) {
+            emailNotificationService.sendEmail(
+                    adminEmail,
+                    "Outreach automation alert: " + jobName,
+                    "<p>Job: " + jobName + "</p><p>Error: " + summary + "</p>");
+        }
+        if (alertWebhookUrl != null && !alertWebhookUrl.isBlank()) {
+            try {
+                String body = "{\"content\":\"Outreach automation alert: "
+                        + jobName.replace("\"", "'") + " - "
+                        + summary.replace("\"", "'") + "\"}";
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(alertWebhookUrl))
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(body))
+                        .timeout(Duration.ofSeconds(10))
+                        .build();
+                http.send(request, HttpResponse.BodyHandlers.discarding());
+            } catch (Exception e) {
+                log.warn("[Automation Alert] webhook failed: {}", e.getMessage());
+            }
+        }
+    }
+
+    private void pingHeartbeat(String jobName) {
+        if (heartbeatBaseUrl == null || heartbeatBaseUrl.isBlank()) return;
+        String url = heartbeatBaseUrl + "/" + jobName;
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .GET()
+                    .timeout(Duration.ofSeconds(10))
+                    .build();
+            http.send(request, HttpResponse.BodyHandlers.discarding());
+        } catch (Exception e) {
+            log.warn("[Heartbeat] {} ping failed: {}", jobName, e.getMessage());
+        }
+    }
+
+    private String sanitizeError(String message) {
+        if (message == null || message.isBlank()) return "Job failed";
+        String clean = message.replaceAll("[\\r\\n]+", " ").trim();
+        return clean.length() <= 500 ? clean : clean.substring(0, 500);
     }
 }

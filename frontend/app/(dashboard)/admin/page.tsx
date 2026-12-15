@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { isPlatformAdmin } from '@/lib/jwt';
 import { tokenStore } from '@/lib/api';
-import type { AdminFeedbackItem, AdminStatsResponse, SpringPage } from '@/lib/types';
+import type { AdminAutomationItem, AdminFeedbackItem, AdminStatsResponse, SpringPage } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { VortexLoader } from '@/components/VortexLoader';
 
@@ -35,6 +35,7 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [tab, setTab] = useState<FeedbackTab>('All');
+  const [automation, setAutomation] = useState<AdminAutomationItem[]>([]);
 
   useEffect(() => {
     const token = tokenStore.get();
@@ -53,6 +54,11 @@ export default function AdminPage() {
         return;
       }
       setStats(statsRes.data ?? null);
+
+      const automationRes = await api.get<AdminAutomationItem[]>('/admin/automation');
+      if (automationRes.success && automationRes.data) {
+        setAutomation(automationRes.data);
+      }
 
       const fbRes = await api.get<SpringPage<AdminFeedbackItem>>('/admin/feedback?page=0&size=50');
       if (fbRes.success && fbRes.data?.content) {
@@ -158,6 +164,52 @@ export default function AdminPage() {
           </section>
         ))}
       </div>
+
+      <section aria-label="Automation" className="bg-card border border-border rounded-[14px] px-5 py-[18px]">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="font-space font-semibold text-[15px] m-0">Automation</h2>
+          <span className="text-[12.5px] text-dim">Scheduled process health</span>
+        </div>
+        {automation.length === 0 ? (
+          <p className="text-dim text-sm mt-4">No automation runs recorded yet.</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="text-[11.5px] uppercase tracking-wider text-dim">
+                  <th className="py-2 pr-3 font-semibold">Job</th>
+                  <th className="py-2 pr-3 font-semibold">Schedule</th>
+                  <th className="py-2 pr-3 font-semibold">Last status</th>
+                  <th className="py-2 pr-3 font-semibold">7-day success</th>
+                  <th className="py-2 font-semibold">Items</th>
+                </tr>
+              </thead>
+              <tbody>
+                {automation.map((job) => (
+                  <tr key={job.jobName} className="border-t border-inner text-[13px]">
+                    <td className="py-2.5 pr-3 font-mono text-muted">{job.jobName}</td>
+                    <td className="py-2.5 pr-3 text-muted">{job.schedule}</td>
+                    <td className={cn(
+                      'py-2.5 pr-3 font-semibold',
+                      job.lastStatus === 'SUCCESS' ? 'text-success-lt'
+                        : job.lastStatus === 'FAILED' ? 'text-error'
+                        : 'text-amber',
+                    )}>
+                      {job.lastStatus}
+                    </td>
+                    <td className="py-2.5 pr-3 text-text tabular-nums">
+                      {job.successRate7d.toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 text-text tabular-nums">
+                      {job.itemsProcessed ?? '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <section aria-label="Feedback inbox" className="bg-card border border-border rounded-[14px] px-5 py-[18px]">
         <div className="flex items-baseline gap-2.5 flex-wrap">

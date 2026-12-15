@@ -372,6 +372,16 @@ export interface AdminStatsResponse {
   systemStatus: string;
 }
 
+export interface AdminAutomationItem {
+  jobName: string;
+  schedule: string;
+  lastRun: string | null;
+  lastStatus: string;
+  successRate7d: number;
+  itemsProcessed: number | null;
+  nextExpectedRun: string | null;
+}
+
 export interface AdminFeedbackItem {
   id: string;
   userId: string | null;
