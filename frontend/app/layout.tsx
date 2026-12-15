@@ -5,6 +5,8 @@ import { AuthProvider } from '@/context/auth';
 import { PwaRegister } from '@/components/PwaRegister';
 import { PwaInstallHint } from '@/components/PwaInstallHint';
 
+export const dynamic = 'force-dynamic';
+
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
