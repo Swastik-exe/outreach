@@ -95,4 +95,26 @@ public class AiRouter {
         log.debug("Using rule-based engine for task={}", request.taskType());
         return ruleBased.analyze(redactedRequest);
     }
+
+    public String analyzeEmailText(String prompt, boolean externalAiAllowed) {
+        if (!externalAiAllowed) return null;
+        if (gemini.isEnabled() && !budget.isExhausted("gemini")) {
+            try {
+                String redacted = PiiRedactor.redact(prompt);
+                String response = gemini.analyzeText(redacted);
+                return response;
+            } catch (Exception e) {
+                log.warn("Gemini email parse failed: {}", e.getMessage());
+            }
+        }
+        if (groq.isEnabled() && !budget.isExhausted("groq")) {
+            try {
+                String redacted = PiiRedactor.redact(prompt);
+                return groq.analyzeText(redacted);
+            } catch (Exception e) {
+                log.warn("Groq email parse failed: {}", e.getMessage());
+            }
+        }
+        return null;
+    }
 }

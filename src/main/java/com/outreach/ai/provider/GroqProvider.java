@@ -71,6 +71,34 @@ public class GroqProvider implements AiProvider {
             throw new ProviderFailureException("Failed to serialize request", e);
         }
 
+        String analyzeText(String prompt) throws ProviderFailureException {
+            ObjectNode body = MAPPER.createObjectNode();
+            body.put("model", model);
+            body.put("max_tokens", Math.min(maxTokens, 300));
+            body.putArray("messages").addObject()
+                    .put("role", "user").put("content", prompt);
+            try {
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(URL))
+                        .header("Authorization", "Bearer " + apiKey)
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(MAPPER.writeValueAsString(body)))
+                        .timeout(timeout)
+                        .build();
+                HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+                if (response.statusCode() != 200) {
+                    throw new ProviderFailureException("Groq returned HTTP " + response.statusCode());
+                }
+                return extractContent(response.body());
+            } catch (SchemaValidationException e) {
+                throw new ProviderFailureException("Groq response parsing failed", e);
+            } catch (ProviderFailureException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new ProviderFailureException("Groq text request failed: " + e.getMessage(), e);
+            }
+        }
+
         long start = System.currentTimeMillis();
         HttpResponse<String> response;
         try {

@@ -114,7 +114,10 @@ public class InboundEmailWebhookController {
         String bodyText = truncate(payload.bodyText(),  MAX_BODY_LEN);
 
         // ── 6. Parse with AI or regex ─────────────────────────────────────────
-        EmailParseResult parsed = parseService.parse(subject, bodyText);
+        EmailParseResult parsed = parseService.parse(
+                subject,
+                bodyText,
+                user.getAiProcessingConsentAt() != null);
 
         // ── 7. Persist raw payload (will be TTL-purged after confirm/discard) ──
         String rawPayloadJson;
@@ -202,7 +205,8 @@ public class InboundEmailWebhookController {
                     userId,
                     new StatusUpdateRequest(
                             targetStatus,
-                            "Status updated by inbox autopilot from a forwarded email"));
+                            "Status updated by inbox autopilot from a forwarded email"),
+                    "autopilot");
             notificationService.create(
                     userId,
                     "inbox_autopilot",

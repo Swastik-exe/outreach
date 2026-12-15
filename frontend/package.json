@@ -11,10 +11,10 @@
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
-    "@sentry/nextjs": "^10.66.0",
+    "@sentry/nextjs": "10.78.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.21.0",
-    "next": "^15.5.20",
+    "next": "15.5.29",
     "react": "^18",
     "react-dom": "^18",
     "recharts": "^3.9.0",
@@ -25,7 +25,7 @@
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "eslint": "^8.57.1",
-    "eslint-config-next": "^15.5.20",
+    "eslint-config-next": "15.5.29",
     "playwright": "^1.61.1",
     "png-to-ico": "^3.0.2",
     "postcss": "^8",

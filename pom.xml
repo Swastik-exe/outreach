@@ -208,6 +208,7 @@
                         -XX:+EnableDynamicAgentLoading
                         -Djdk.attach.allowAttachSelf=true
                         --add-opens java.base/java.lang=ALL-UNNAMED
+                        -Duser.timezone=UTC
                     </argLine>
                 </configuration>
             </plugin>

@@ -2,16 +2,13 @@ package com.outreach.tracker.inbound;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.outreach.ai.provider.AiRouter;
+import com.outreach.ai.provider.PiiRedactor;
+import com.outreach.ai.provider.PromptSanitizer;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -21,21 +18,13 @@ import java.util.regex.Pattern;
 /**
  * Extracts application fields (company, role, date) from inbound email content.
  *
- * Strategy: try Gemini → try Groq → fall back to regex.
- * The AI path makes a direct lightweight call (not via AiRouter) because
- * the I/O schema is different from resume analysis — we need company/role/date/confidence,
- * not readiness/keyword/impact scores.
+ * Strategy: try Gemini/Groq through the consent-gated AiRouter, then regex.
  *
  * Confidence < 0.6 → draft is still created but flagged for manual review.
  */
 @Slf4j
 @Service
 public class EmailParseService {
-
-    private static final String GEMINI_URL_TEMPLATE =
-            "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s";
-    private static final String GROQ_URL =
-            "https://api.groq.com/openai/v1/chat/completions";
 
     // Regex patterns for fallback parsing
     private static final Pattern SUBJECT_AT  = Pattern.compile(
@@ -64,101 +53,37 @@ public class EmailParseService {
             EMAIL BODY (first 1000 chars): %s
             """;
 
-    private final String geminiKey;
-    private final String geminiModel;
-    private final String groqKey;
-    private final String groqModel;
+    private final AiRouter aiRouter;
     private final ObjectMapper mapper;
-    private final HttpClient http;
 
-    public EmailParseService(
-            @Value("${app.ai.gemini.api-key:}") String geminiKey,
-            @Value("${app.ai.gemini.model:gemini-1.5-flash}") String geminiModel,
-            @Value("${app.ai.groq.api-key:}") String groqKey,
-            @Value("${app.ai.groq.model:llama-3.1-8b-instant}") String groqModel,
-            ObjectMapper mapper) {
-        this.geminiKey   = geminiKey;
-        this.geminiModel = geminiModel;
-        this.groqKey     = groqKey;
-        this.groqModel   = groqModel;
-        this.mapper      = mapper;
-        this.http = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .build();
+    public EmailParseService(AiRouter aiRouter, ObjectMapper mapper) {
+        this.aiRouter = aiRouter;
+        this.mapper = mapper;
     }
 
     public EmailParseResult parse(String subject, String bodyText) {
+        return parse(subject, bodyText, false);
+    }
+
+    public EmailParseResult parse(String subject, String bodyText, boolean externalAiAllowed) {
         // Sanitize inputs
         String safeSubject = sanitize(subject, 200);
         String safeBody    = sanitize(bodyText, 2000);
+        safeBody = stripQuotedReplies(safeBody);
+        safeSubject = PiiRedactor.redact(PromptSanitizer.sanitize(safeSubject));
+        safeBody = PiiRedactor.redact(PromptSanitizer.sanitize(safeBody));
 
-        // AI path (Gemini first, then Groq)
-        if (geminiKey != null && !geminiKey.isBlank()) {
+        if (externalAiAllowed) {
+            String prompt = PARSE_PROMPT.formatted(safeSubject,
+                    safeBody.substring(0, Math.min(safeBody.length(), 1000)));
             try {
-                return parseWithGemini(safeSubject, safeBody);
+                String text = aiRouter.analyzeEmailText(prompt, true);
+                if (text != null) return parseAiJson(text, "ai");
             } catch (Exception e) {
-                log.warn("Gemini email parse failed: {}", e.getMessage());
+                log.warn("External email parse failed: {}", e.getMessage());
             }
         }
-
-        if (groqKey != null && !groqKey.isBlank()) {
-            try {
-                return parseWithGroq(safeSubject, safeBody);
-            } catch (Exception e) {
-                log.warn("Groq email parse failed: {}", e.getMessage());
-            }
-        }
-
-        // Regex fallback
         return parseWithRegex(safeSubject, safeBody);
-    }
-
-    // ── Gemini ────────────────────────────────────────────────────────────────
-
-    private EmailParseResult parseWithGemini(String subject, String body) throws Exception {
-        String prompt = PARSE_PROMPT.formatted(subject, body.substring(0, Math.min(body.length(), 1000)));
-        String reqBody = """
-                {"contents":[{"parts":[{"text":%s}]}],"generationConfig":{"maxOutputTokens":200}}
-                """.formatted(jsonString(prompt)).strip();
-
-        HttpRequest req = HttpRequest.newBuilder()
-                .uri(URI.create(GEMINI_URL_TEMPLATE.formatted(geminiModel, geminiKey)))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(reqBody))
-                .timeout(Duration.ofSeconds(20))
-                .build();
-
-        HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
-        if (resp.statusCode() != 200) throw new RuntimeException("Gemini status " + resp.statusCode());
-
-        JsonNode root = mapper.readTree(resp.body());
-        String text = root.path("candidates").get(0)
-                .path("content").path("parts").get(0).path("text").asText();
-        return parseAiJson(text, "ai/gemini");
-    }
-
-    // ── Groq ──────────────────────────────────────────────────────────────────
-
-    private EmailParseResult parseWithGroq(String subject, String body) throws Exception {
-        String prompt = PARSE_PROMPT.formatted(subject, body.substring(0, Math.min(body.length(), 1000)));
-        String reqBody = """
-                {"model":"%s","messages":[{"role":"user","content":%s}],"max_tokens":200}
-                """.formatted(groqModel, jsonString(prompt)).strip();
-
-        HttpRequest req = HttpRequest.newBuilder()
-                .uri(URI.create(GROQ_URL))
-                .header("Authorization", "Bearer " + groqKey)
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(reqBody))
-                .timeout(Duration.ofSeconds(20))
-                .build();
-
-        HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
-        if (resp.statusCode() != 200) throw new RuntimeException("Groq status " + resp.statusCode());
-
-        JsonNode root = mapper.readTree(resp.body());
-        String text = root.path("choices").get(0).path("message").path("content").asText();
-        return parseAiJson(text, "ai/groq");
     }
 
     // ── Parse AI JSON response ────────────────────────────────────────────────
@@ -257,6 +182,20 @@ public class EmailParseService {
                 .replaceAll("(?i)\\bsystem:\\s*", "")
                 .replaceAll("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]", ""); // control chars
         return cleaned.length() > maxLen ? cleaned.substring(0, maxLen) : cleaned;
+    }
+
+    private static String stripQuotedReplies(String input) {
+        if (input == null) return "";
+        String[] lines = input.split("\\R");
+        StringBuilder visible = new StringBuilder();
+        for (String line : lines) {
+            String stripped = line.strip();
+            if (stripped.startsWith(">")) break;
+            if (stripped.matches("(?i)on .* wrote:\\s*")) break;
+            if (stripped.matches("(?i)(?:from|sent|to|subject):.*")) continue;
+            visible.append(line).append('\n');
+        }
+        return visible.toString();
     }
 
     private static String jsonString(String value) {
