@@ -21,12 +21,13 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [consent, setConsent] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const result = await register({ email, password, turnstileToken });
+    const result = await register({ email, password, turnstileToken, consent });
     setLoading(false);
     if (result.error) {
       setError(result.error);
@@ -107,6 +108,19 @@ export default function RegisterPage() {
         </label>
 
         <TurnstileWidget onToken={setTurnstileToken} />
+
+        <label className="flex items-start gap-2 text-[12.5px] text-muted">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            className="mt-0.5"
+          />
+          <span>
+            I agree to the <Link href="/terms" className="text-primary-lt">Terms</Link> and{' '}
+            <Link href="/privacy" className="text-primary-lt">Privacy Policy</Link>.
+          </span>
+        </label>
 
         <label>
           <span className={authLabelClass}>Password</span>

@@ -28,7 +28,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <SideNav />
       </div>
 
-      <main className="flex-1 min-w-0 flex flex-col">
+      <main id="main-content" className="flex-1 min-w-0 flex flex-col">
         <MobileHeader />
         <div
           className="w-full max-w-content mx-auto flex-1 flex flex-col gap-4"

@@ -115,6 +115,9 @@ cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001}
 
 app:
+  automation:
+    outbound-enabled: ${AUTOMATION_OUTBOUND_ENABLED:true}
+  placement-season-months: ${PLACEMENT_SEASON_MONTHS:7-12}
   alert:
     admin-email: ${ADMIN_ALERT_EMAIL:}
     webhook-url: ${ALERT_WEBHOOK_URL:}

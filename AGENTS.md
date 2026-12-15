@@ -13,7 +13,7 @@ This file tells Cursor agents how to work in this repo safely and automatically.
 ## Repo layout
 
 - **Backend:** Spring Boot (Java 25 LTS), Maven, root `Dockerfile`, `render.yaml`
-- **Frontend:** Next.js 14 in `frontend/`
+- **Frontend:** Next.js 15 in `frontend/`
 - **Secrets:** root `.env` (backend), `frontend/.env.local` (frontend) — **never commit**
 - **Docs:** `brain.md` (architecture), `LAUNCH-CHECKLIST.md`, `DEPLOY-CHECKLIST.md`
 

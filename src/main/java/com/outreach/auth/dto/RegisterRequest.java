@@ -16,4 +16,6 @@ public class RegisterRequest {
     private String password;
 
     private String turnstileToken;
+
+    private Boolean consent;
 }

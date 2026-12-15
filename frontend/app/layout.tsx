@@ -67,6 +67,12 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
       <body className="font-sans overflow-x-hidden">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:h-11 focus:px-4 focus:flex focus:items-center focus:rounded-[10px] focus:bg-primary focus:text-white"
+        >
+          Skip to content
+        </a>
         <AuthProvider>
           <PwaRegister />
           <PwaInstallHint />

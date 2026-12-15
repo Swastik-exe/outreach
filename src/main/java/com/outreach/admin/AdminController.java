@@ -5,6 +5,10 @@ import com.outreach.common.CurrentUser;
 import com.outreach.admin.dto.AdminFeedbackItem;
 import com.outreach.admin.dto.AdminStatsResponse;
 import com.outreach.admin.dto.AdminAutomationItem;
+import com.outreach.admin.dto.AutomationOutboundResponse;
+import com.outreach.admin.dto.AutomationOutboundRequest;
+import com.outreach.admin.AdminAuthService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,6 +25,25 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
+    private final AutomationSettingsService automationSettingsService;
+    private final AdminAuthService adminAuthService;
+
+    @GetMapping("/automation/outbound")
+    public ResponseEntity<ApiResponse<AutomationOutboundResponse>> outboundState() {
+        adminAuthService.requirePlatformAdmin(CurrentUser.getUserId());
+        return ResponseEntity.ok(ApiResponse.ok(
+                new AutomationOutboundResponse(
+                        automationSettingsService.isOutboundEnabled())));
+    }
+
+    @PutMapping("/automation/outbound")
+    public ResponseEntity<ApiResponse<AutomationOutboundResponse>> updateOutbound(
+            @Valid @RequestBody AutomationOutboundRequest request) {
+        adminAuthService.requirePlatformAdmin(CurrentUser.getUserId());
+        return ResponseEntity.ok(ApiResponse.ok(
+                new AutomationOutboundResponse(
+                        automationSettingsService.setOutboundEnabled(request.enabled()))));
+    }
 
     @GetMapping("/automation")
     public ResponseEntity<ApiResponse<List<AdminAutomationItem>>> automation() {

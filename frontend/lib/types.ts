@@ -36,6 +36,7 @@ export interface RegisterRequest {
   email: string;
   password: string;
   turnstileToken?: string;
+  consent?: boolean;
 }
 
 export interface ForgotPasswordRequest {

@@ -101,4 +101,10 @@ public class ApplicationController {
         return ApiResponse.ok(appService.undoAutopilot(
                 id, CurrentUser.getUserId()));
     }
+
+    @PostMapping("/{id}/followed-up")
+    public ApiResponse<ApplicationResponse> markFollowedUp(@PathVariable UUID id) {
+        return ApiResponse.ok(appService.markFollowedUp(
+                id, CurrentUser.getUserId()));
+    }
 }

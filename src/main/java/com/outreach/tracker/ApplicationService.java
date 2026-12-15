@@ -244,6 +244,19 @@ public class ApplicationService {
         return toResponse(app, true);
     }
 
+    @Transactional
+    public ApplicationResponse markFollowedUp(UUID id, UUID userId) {
+        Application app = requireOwned(id, userId);
+        app.setNextActionDue(
+                OffsetDateTime.now(ZoneOffset.UTC).plusDays(7));
+        app.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
+        appRepo.save(app);
+        appendTimeline(app, app.getCurrentStatus(),
+                "Follow-up sent by user", "user");
+        scoreService.markStale(userId);
+        return toResponse(app, true);
+    }
+
     // ── Outcomes ────────────────────────────────────────────────────────────────
 
     @Transactional

@@ -3,6 +3,7 @@ package com.outreach.notification;
 import com.outreach.admin.ScheduledJobRunner;
 import com.outreach.tracker.Application;
 import com.outreach.tracker.ApplicationRepository;
+import com.outreach.admin.AutomationSettingsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
@@ -35,6 +36,7 @@ public class FollowUpJob {
     private final NotificationService   notifService;
     private final StringRedisTemplate   redis;
     private final ScheduledJobRunner    jobRunner;
+    private final AutomationSettingsService automationSettingsService;
 
     @Scheduled(cron = "0 0 9 * * *", zone = "Asia/Kolkata")
     @SchedulerLock(name = "follow_up_reminder",
@@ -45,6 +47,10 @@ public class FollowUpJob {
     }
 
     private void doRun() {
+        if (!automationSettingsService.isOutboundEnabled()) {
+            log.info("FollowUpJob: outbound automation disabled");
+            return;
+        }
         log.info("FollowUpJob: scanning for overdue follow-ups (IST 09:00)");
 
         OffsetDateTime now = OffsetDateTime.now(ZoneId.of("Asia/Kolkata"));
@@ -69,9 +75,8 @@ public class FollowUpJob {
                         app.getUser(),
                         "follow_up_reminder",
                         "Follow-up due: " + app.getCompany(),
-                        "You applied to " + app.getRole() + " at " + app.getCompany()
-                        + " and haven't heard back. Time to follow up!",
-                        "/dashboard/applications/" + app.getId()
+                        buildDraft(app),
+                        buildGmailComposeUrl(app)
                 );
 
                 // Mark as reminded — TTL 7 days
@@ -84,5 +89,28 @@ public class FollowUpJob {
         }
 
         log.info("FollowUpJob: notified={} skipped={}", notified, skipped);
+    }
+
+    private String buildDraft(Application app) {
+        String draft = "Hi"
+                + (app.getRecruiterName() != null && !app.getRecruiterName().isBlank()
+                ? " " + app.getRecruiterName() : "")
+                + ",\n\nI wanted to follow up on my application for "
+                + app.getRole() + " at " + app.getCompany()
+                + ". I remain interested and would appreciate any update on the hiring process.\n\n"
+                + "Thank you,\n"
+                + app.getUser().getEmail();
+        return draft.length() <= 1500 ? draft : draft.substring(0, 1500);
+    }
+
+    private String buildGmailComposeUrl(Application app) {
+        String subject = "Follow-up: " + app.getRole() + " at " + app.getCompany();
+        String recipient = app.getRecruiterEmail() != null
+                ? app.getRecruiterEmail().trim() : "";
+        String draft = buildDraft(app);
+        return "https://mail.google.com/mail/?view=cm"
+                + "&to=" + java.net.URLEncoder.encode(recipient, java.nio.charset.StandardCharsets.UTF_8)
+                + "&su=" + java.net.URLEncoder.encode(subject, java.nio.charset.StandardCharsets.UTF_8)
+                + "&body=" + java.net.URLEncoder.encode(draft, java.nio.charset.StandardCharsets.UTF_8);
     }
 }

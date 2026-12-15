@@ -75,6 +75,8 @@ public class AuthService {
                 .planTier(PlanTier.free)
                 .isEmailVerified(false)
                 .isSuspended(false)
+                .consentAt(Boolean.TRUE.equals(req.getConsent())
+                        ? OffsetDateTime.now() : null)
                 .trustScore(50)
                 .notifChannel("in_app")
                 .createdAt(OffsetDateTime.now())

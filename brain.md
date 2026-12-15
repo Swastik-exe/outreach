@@ -142,7 +142,7 @@ Unit tests: `ScoreComponentsTest` (37 tests, 100% green).
 
 ### Task 6 — Frontend Foundation + Score Dashboard
 
-**Stack:** Next.js 14 (App Router, TypeScript), Tailwind CSS, Recharts, `next/font/google`.  
+**Stack:** Next.js 15 (App Router, TypeScript), Tailwind CSS, Recharts, `next/font/google`.  
 **Location:** `./frontend/` (runs independently of the Spring Boot backend).
 
 **Fonts:** Space Grotesk (headings), Inter (body), JetBrains Mono (score numbers) — all via `next/font`.  
