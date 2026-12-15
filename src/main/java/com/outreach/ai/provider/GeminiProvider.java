@@ -134,7 +134,7 @@ public class GeminiProvider implements AiProvider {
 
     private String buildPrompt(AiRequest request) {
         String role = request.targetRole() != null ? request.targetRole() : "Software Engineer";
-        String resumeText = PromptSanitizer.sanitize(request.resumeText());
+        String resumeText = PiiRedactor.redact(PromptSanitizer.sanitize(request.resumeText()));
         return """
                 [PROMPT_VERSION=%d]
                 You are a professional resume analyst. Analyze the following resume for a "%s" role.

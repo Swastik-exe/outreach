@@ -140,6 +140,15 @@ export interface UploadResponse {
   message: string;
 }
 
+export interface AiConsentResponse {
+  consented: boolean;
+  consentedAt: string | null;
+}
+
+export interface UpdateAiConsentRequest {
+  consent: boolean;
+}
+
 /** Safely parse the aiFixes JSON string from the backend. */
 export function parseFixes(raw: string | null): string[] {
   if (!raw) return [];

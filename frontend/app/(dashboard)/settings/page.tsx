@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/context/auth';
-import type { ForwardingAddressResponse } from '@/lib/types';
+import type { AiConsentResponse, ForwardingAddressResponse } from '@/lib/types';
 import { ApplicationSkeleton } from '@/components/tracker/ApplicationSkeleton';
 import { ErrorState } from '@/components/tracker/TrackerStates';
 import { cn } from '@/lib/utils';
@@ -20,23 +20,47 @@ export default function SettingsPage() {
   const [deleting, setDeleting] = useState(false);
   const [toast, setToast] = useState('');
   const [toastTone, setToastTone] = useState<'ok' | 'info'>('ok');
+  const [aiConsent, setAiConsent] = useState<AiConsentResponse | null>(null);
+  const [consentBusy, setConsentBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const res = await api.get<ForwardingAddressResponse>('/settings/forwarding');
-    if (!res.success || !res.data) {
-      setError(res.error ?? 'Could not load your forwarding address.');
+    const [forwardingResult, consentResult] = await Promise.all([
+      api.get<ForwardingAddressResponse>('/settings/forwarding'),
+      api.get<AiConsentResponse>('/account/ai-consent'),
+    ]);
+    if (!forwardingResult.success || !forwardingResult.data) {
+      setError(forwardingResult.error ?? 'Could not load your forwarding address.');
       setLoading(false);
-      return;
+    } else {
+      setAddress(forwardingResult.data);
+      setLoading(false);
     }
-    setAddress(res.data);
-    setLoading(false);
+    if (consentResult.success && consentResult.data) {
+      setAiConsent(consentResult.data);
+    }
   }, []);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  async function updateAiConsent(consent: boolean) {
+    setConsentBusy(true);
+    const res = await api.put<AiConsentResponse>('/account/ai-consent', { consent });
+    if (res.success && res.data) {
+      setAiConsent(res.data);
+      setToastTone('ok');
+      setToast(consent ? 'External AI consent enabled' : 'External AI consent withdrawn');
+      setTimeout(() => setToast(''), 2600);
+    } else {
+      setToastTone('info');
+      setToast(res.error ?? 'Could not update AI consent.');
+      setTimeout(() => setToast(''), 2800);
+    }
+    setConsentBusy(false);
+  }
 
   async function copyAddress() {
     if (!address?.address) return;
@@ -148,6 +172,30 @@ export default function SettingsPage() {
             Tip: set a filter in your mail app — from:(no-reply) subject:(application) → forward. One minute, then it&apos;s automatic.
           </p>
         )}
+      </section>
+
+      <section aria-label="AI resume analysis consent" className="bg-card border border-border rounded-2xl px-[22px] py-5">
+        <h2 className="font-space font-semibold text-[15px] m-0 mb-1.5">AI resume analysis</h2>
+        <p className="text-[13.5px] text-muted text-pretty max-w-[70ch]">
+          External analysis sends redacted resume text to Google Gemini or Groq.
+          Personal details are replaced first. Without consent, Outreach uses the local rule-based analyzer.
+          You can withdraw consent at any time.
+        </p>
+        <div className="mt-3.5 flex items-center justify-between gap-3 flex-wrap">
+          <span className="text-sm font-semibold text-text">
+            {aiConsent?.consented ? 'External AI enabled' : 'Basic analysis only'}
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(aiConsent?.consented)}
+            disabled={consentBusy || !aiConsent}
+            onClick={() => updateAiConsent(!aiConsent?.consented)}
+            className="min-h-11 px-4 rounded-[10px] border border-border bg-surface text-text text-[13px] font-semibold hover:border-primary/50 disabled:opacity-60"
+          >
+            {consentBusy ? 'Saving…' : aiConsent?.consented ? 'Withdraw consent' : 'Allow external AI'}
+          </button>
+        </div>
       </section>
 
       <section aria-label="Privacy and data" className="bg-card border border-border rounded-2xl px-[22px] py-5">

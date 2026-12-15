@@ -7,7 +7,7 @@ import { api, apiUpload } from '@/lib/api';
 import { pageContent } from '@/lib/page';
 import { cn } from '@/lib/utils';
 import { VortexLoader } from '@/components/VortexLoader';
-import type { ResumeResponse, ResumeStatusResponse, SpringPage, UploadResponse } from '@/lib/types';
+import type { AiConsentResponse, ResumeResponse, ResumeStatusResponse, SpringPage, UploadResponse } from '@/lib/types';
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const POLL_INTERVAL_MS = 2500;
@@ -252,6 +252,9 @@ export default function ResumePage() {
   const [resumes, setResumes] = useState<ResumeResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [aiConsent, setAiConsent] = useState<AiConsentResponse | null>(null);
+  const [consentBusy, setConsentBusy] = useState(false);
+  const [consentDismissed, setConsentDismissed] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [polling, setPolling] = useState(false);
   const [pollMsg, setPollMsg] = useState(POLL_MESSAGES[0]);
@@ -260,19 +263,43 @@ export default function ResumePage() {
   const msgRef = useRef(0);
 
   const load = useCallback(async () => {
-    const res = await api.get<SpringPage<ResumeResponse>>('/resumes?page=0&size=100');
-    if (res.success && res.data) {
-      setResumes(pageContent(res.data));
+    const [resumesResult, consentResult] = await Promise.all([
+      api.get<SpringPage<ResumeResponse>>('/resumes?page=0&size=100'),
+      api.get<AiConsentResponse>('/account/ai-consent'),
+    ]);
+    if (resumesResult.success && resumesResult.data) {
+      setResumes(pageContent(resumesResult.data));
     } else {
-      setError(res.error ?? 'Could not load resumes.');
+      setError(resumesResult.error ?? 'Could not load resumes.');
+    }
+    if (consentResult.success && consentResult.data) {
+      setAiConsent(consentResult.data);
     }
     setLoading(false);
   }, []);
 
   useEffect(() => {
     load();
+    setConsentDismissed(window.localStorage.getItem('outreach-ai-consent-card-dismissed') === '1');
     return () => { if (pollRef.current) clearTimeout(pollRef.current); };
   }, [load]);
+
+  async function updateConsent(consent: boolean) {
+    setConsentBusy(true);
+    const res = await api.put<AiConsentResponse>('/account/ai-consent', { consent });
+    if (res.success && res.data) {
+      setAiConsent(res.data);
+      if (consent) setConsentDismissed(true);
+    } else {
+      setUploadError(res.error ?? 'Could not update AI consent.');
+    }
+    setConsentBusy(false);
+  }
+
+  function dismissConsentCard() {
+    window.localStorage.setItem('outreach-ai-consent-card-dismissed', '1');
+    setConsentDismissed(true);
+  }
 
   useEffect(() => {
     if (!polling) { msgRef.current = 0; setPollStep(0); return; }
@@ -368,6 +395,40 @@ export default function ResumePage() {
               Dismiss
             </button>
           </div>
+        )}
+
+        {!loading && aiConsent && !aiConsent.consented && !consentDismissed && (
+          <section
+            role="region"
+            aria-label="AI resume analysis consent"
+            className="bg-card border border-primary/30 rounded-2xl px-[22px] py-5"
+          >
+            <h2 className="m-0 font-space font-semibold text-[15px] text-text">Optional AI resume analysis</h2>
+            <p className="mt-2 text-[13.5px] text-muted max-w-[70ch] text-pretty">
+              If enabled, only redacted resume text is sent to Gemini or Groq for resume analysis.
+              Email addresses, phones, personal URLs, Aadhaar/PAN patterns, dates of birth, addresses,
+              and similar personal details are replaced before the external provider call.
+              Without consent, Outreach uses the local rule-based analyzer instead.
+            </p>
+            <div className="mt-3.5 flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                disabled={consentBusy}
+                onClick={() => updateConsent(true)}
+                className="h-10 px-4 rounded-[10px] bg-primary text-white text-[13.5px] font-semibold hover:bg-primary-hover disabled:opacity-60"
+              >
+                {consentBusy ? 'Saving…' : 'Allow external AI'}
+              </button>
+              <button
+                type="button"
+                disabled={consentBusy}
+                onClick={dismissConsentCard}
+                className="h-10 px-4 rounded-[10px] border border-border bg-surface text-text text-[13.5px] font-semibold hover:border-hover-border"
+              >
+                Use basic analysis
+              </button>
+            </div>
+          </section>
         )}
 
         {loading && (

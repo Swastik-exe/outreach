@@ -6,10 +6,12 @@ import com.outreach.ai.AiInteractionLogger;
 import com.outreach.ai.provider.AiRequest;
 import com.outreach.ai.provider.AiResponse;
 import com.outreach.ai.provider.AiRouter;
+import com.outreach.ai.provider.PiiRedactor;
 import com.outreach.billing.PlanConfig;
 import com.outreach.billing.QuotaService;
 import com.outreach.common.exception.TooManyRequestsException;
 import com.outreach.score.ScoreService;
+import com.outreach.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -42,6 +44,7 @@ public class ResumeAnalysisService {
     private final AiInteractionLogger    logger;
     private final ObjectMapper           objectMapper;
     private final ScoreService           scoreService;
+    private final UserRepository       userRepository;
 
     /**
      * Synchronously analyse a resume that already has parsed text.
@@ -68,11 +71,15 @@ public class ResumeAnalysisService {
         boolean success = false;
         AiResponse aiResponse = null;
         try {
+            boolean externalAiAllowed = userRepository.findById(userId)
+                    .map(user -> user.getAiProcessingConsentAt() != null)
+                    .orElse(false);
+            String redactedText = PiiRedactor.redact(resume.getRawText());
             aiResponse = aiRouter.analyze(new AiRequest(
-                    resume.getRawText(),
+                    redactedText,
                     resume.getTargetRole(),
                     "resume_analysis"
-            ));
+            ), externalAiAllowed);
 
             applyResults(resume, aiResponse);
             success = true;

@@ -27,6 +27,8 @@ public class AuditEventService {
     public static final String LOGIN = "user.login";
     public static final String RESUME_UPLOAD = "resume.uploaded";
     public static final String USER_SUSPENDED = "admin.user_suspended";
+    public static final String AI_CONSENT_GRANTED = "account.ai_consent_granted";
+    public static final String AI_CONSENT_WITHDRAWN = "account.ai_consent_withdrawn";
 
     private final UserEventRepository userEventRepository;
     private final UserRepository userRepository;
