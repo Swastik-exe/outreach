@@ -39,7 +39,7 @@ const config: Config = {
         error:         '#FB7185',
         text:          '#F8FAFC',
         muted:         '#A5B4C3',
-        dim:           '#64748B',
+        dim:           '#A5B4C3',
       },
       maxWidth: {
         content:  '1060px',

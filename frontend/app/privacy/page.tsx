@@ -9,8 +9,10 @@ export default function PrivacyPage() {
       <h2 className="mt-8 font-space text-xl font-semibold">AI processing</h2>
       <p className="mt-2 text-muted">
         External resume analysis is disabled until you opt in. When enabled,
-        Outreach removes common personal details before text is sent to Google Gemini
-        or Groq. You may withdraw consent at any time.
+        Outreach removes common personal details before resume text or eligible
+        forwarded-email content is sent to Google Gemini or Groq. Inbound email
+        parsing uses external AI only with the same consent. You may withdraw consent
+        at any time.
       </p>
       <h2 className="mt-8 font-space text-xl font-semibold">Retention and deletion</h2>
       <p className="mt-2 text-muted">
@@ -28,6 +30,22 @@ export default function PrivacyPage() {
         This summary is not legal advice. Contact the operator before relying on it
         for compliance decisions.
       </p>
+      <p className="mt-4">
+        <a className="text-primary-lt underline" href="/account-deletion">
+          Account deletion instructions
+        </a>
+      </p>
+      {process.env.NEXT_PUBLIC_SUPPORT_EMAIL && (
+        <p className="mt-4 text-sm text-muted">
+          Privacy and deletion requests:{' '}
+          <a
+            className="text-primary-lt underline"
+            href={`mailto:${process.env.NEXT_PUBLIC_SUPPORT_EMAIL}`}
+          >
+            {process.env.NEXT_PUBLIC_SUPPORT_EMAIL}
+          </a>
+        </p>
+      )}
     </main>
   );
 }

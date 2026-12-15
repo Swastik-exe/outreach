@@ -180,6 +180,24 @@ export default function ApplicationDetailPage() {
     if (res.success) setOutcomeDone(true);
   }
 
+  async function handleMarkFollowedUp() {
+    const res = await api.post<ApplicationResponse>(
+      `/applications/${id}/followed-up`,
+      {},
+    );
+    if (res.success && res.data) {
+      setApp((prev) => ({ ...res.data!, timeline: prev?.timeline ?? res.data!.timeline }));
+    }
+  }
+
+  function openGmailDraft() {
+    if (!app) return;
+    const subject = `Follow-up: ${app.role} at ${app.company}`;
+    const body = `Hi${app.recruiterName ? ` ${app.recruiterName}` : ''},\n\nI wanted to follow up on my application for ${app.role} at ${app.company}. I remain interested and would appreciate any update on the hiring process.\n\nThank you`;
+    const url = `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(app.recruiterEmail ?? '')}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
   if (loading) {
     return <ApplicationListSkeleton count={3} />;
   }
@@ -259,6 +277,22 @@ export default function ApplicationDetailPage() {
             <div className="text-[13px] text-muted">
               Due {fmtDate(app.nextActionDue)}
             </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={openGmailDraft}
+              className="h-10 px-3.5 rounded-[10px] border border-border bg-surface text-text text-[12.5px] font-semibold hover:border-hover-border"
+            >
+              Open in Gmail
+            </button>
+            <button
+              type="button"
+              onClick={handleMarkFollowedUp}
+              className="h-10 px-3.5 rounded-[10px] bg-primary text-white text-[12.5px] font-semibold hover:bg-primary-hover"
+            >
+              Mark as followed up
+            </button>
           </div>
         </section>
       )}
