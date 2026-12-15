@@ -31,6 +31,23 @@ public class AccountService {
     private final AuditEventService auditEventService;
 
     @Transactional(readOnly = true)
+    public com.outreach.user.User getUserForSettings(UUID userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new com.outreach.common.exception.NotFoundException("User not found"));
+    }
+
+    @Transactional
+    public com.outreach.user.dto.InboxAutopilotResponse updateInboxAutopilot(
+            UUID userId, boolean enabled) {
+        com.outreach.user.User user = getUserForSettings(userId);
+        user.setInboxAutopilotEnabled(enabled);
+        userRepository.save(user);
+        auditEventService.record(userId, "account.inbox_autopilot_updated",
+                java.util.Map.of("enabled", enabled));
+        return new com.outreach.user.dto.InboxAutopilotResponse(enabled);
+    }
+
+    @Transactional(readOnly = true)
     public com.outreach.user.dto.AiConsentResponse getAiConsent(UUID userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new com.outreach.common.exception.NotFoundException("User not found"));

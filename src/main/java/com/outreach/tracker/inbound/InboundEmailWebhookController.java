@@ -3,6 +3,12 @@ package com.outreach.tracker.inbound;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.outreach.common.ApiResponse;
 import com.outreach.tracker.inbound.dto.InboundWebhookPayload;
+import com.outreach.tracker.ApplicationRepository;
+import com.outreach.tracker.ApplicationService;
+import com.outreach.tracker.Application;
+import com.outreach.tracker.Canonicalizer;
+import com.outreach.tracker.dto.StatusUpdateRequest;
+import com.outreach.notification.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,6 +54,10 @@ public class InboundEmailWebhookController {
     private final EmailParseService            parseService;
     private final StringRedisTemplate          redis;
     private final ObjectMapper                 objectMapper;
+    private final InboundEmailDraftService     draftService;
+    private final ApplicationRepository       applicationRepository;
+    private final ApplicationService          applicationService;
+    private final NotificationService         notificationService;
 
     @PostMapping("/webhook")
     public ResponseEntity<ApiResponse<Void>> receive(
@@ -127,10 +137,83 @@ public class InboundEmailWebhookController {
 
         draftRepo.save(draft);
 
+        if (Boolean.TRUE.equals(user.getInboxAutopilotEnabled())
+                && parsed.confidence() != null
+                && parsed.confidence().compareTo(java.math.BigDecimal.valueOf(0.90)) >= 0
+                && parsed.company() != null
+                && !parsed.company().isBlank()
+                && parsed.role() != null
+                && !parsed.role().isBlank()) {
+            try {
+                draftService.confirm(draft.getId(), userId, null);
+                log.info("Inbox autopilot auto-confirmed draft {}", draft.getId());
+            } catch (Exception e) {
+                log.warn("Inbox autopilot could not auto-confirm draft {}: {}",
+                        draft.getId(), e.getMessage());
+            }
+        }
+
+        if (Boolean.TRUE.equals(user.getInboxAutopilotEnabled())
+                && parsed.confidence() != null
+                && parsed.confidence().compareTo(java.math.BigDecimal.valueOf(0.90)) >= 0) {
+            applyAutopilotStatusUpdate(userId, parsed.company(), subject, bodyText);
+        }
+
         log.info("Inbound email ingested for user={} draftId={} company='{}' role='{}' confidence={}",
                 userId, draft.getId(), parsed.company(), parsed.role(), parsed.confidence());
 
         return ResponseEntity.ok(ApiResponse.ok(null));
+    }
+
+    private void applyAutopilotStatusUpdate(
+            java.util.UUID userId, String company, String subject, String body) {
+        if (company == null || company.isBlank()) return;
+        String canonical = Canonicalizer.canonicalize(company);
+        java.util.List<Application> matches = applicationRepository.findByUserId(userId).stream()
+                .filter(app -> app.getCompanyCanonical().equals(canonical))
+                .toList();
+        if (matches.size() != 1) return;
+
+        String signal = ((subject == null ? "" : subject) + " " +
+                (body == null ? "" : body)).toLowerCase();
+        String targetStatus = null;
+        if (signal.contains("unfortunately")
+                || signal.contains("not moving forward")
+                || signal.contains("will not be proceeding")) {
+            targetStatus = "rejected";
+        } else if (signal.contains("offer")
+                || signal.contains("pleased to offer")) {
+            targetStatus = "offer_received";
+        } else if (signal.contains("interview")
+                || signal.contains("schedule")
+                || signal.contains("screening call")) {
+            targetStatus = "interview_scheduled";
+        } else if (signal.contains("assessment")
+                || signal.contains("online assessment")
+                || signal.contains("oa invite")) {
+            targetStatus = "oa_submitted";
+        }
+        if (targetStatus == null) return;
+
+        Application app = matches.get(0);
+        try {
+            applicationService.updateStatus(
+                    app.getId(),
+                    userId,
+                    new StatusUpdateRequest(
+                            targetStatus,
+                            "Status updated by inbox autopilot from a forwarded email"));
+            notificationService.create(
+                    userId,
+                    "inbox_autopilot",
+                    "Tracker updated",
+                    "Moved " + app.getCompany() + " to " +
+                            targetStatus.replace('_', ' ') + " from your email.",
+                    "/tracker/" + app.getId());
+        } catch (Exception e) {
+            log.warn("Inbox autopilot rejected status update for application {}: {}",
+                    app.getId(), e.getMessage());
+        }
     }
 
     private static String truncate(String s, int max) {

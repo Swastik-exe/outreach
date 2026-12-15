@@ -216,6 +216,34 @@ public class ApplicationService {
         // Don't mark stale — a deleted app actually improves the ratio, handled by score engine
     }
 
+    @Transactional
+    public ApplicationResponse undoAutopilot(UUID id, UUID userId) {
+        Application app = requireOwned(id, userId);
+        List<ApplicationTimeline> entries =
+                timelineRepo.findByApplicationIdOrderByOccurredAtAsc(id);
+        if (entries.size() < 2) {
+            throw new BadRequestException("No autopilot change available to undo");
+        }
+
+        ApplicationTimeline latest = entries.get(entries.size() - 1);
+        if (!"autopilot".equals(latest.getCreatedBy())) {
+            throw new BadRequestException("The latest status change was not made by autopilot");
+        }
+        if (latest.getOccurredAt() == null
+                || latest.getOccurredAt().isBefore(OffsetDateTime.now().minusDays(7))) {
+            throw new BadRequestException("Autopilot undo window has expired");
+        }
+
+        AppStatus previous = entries.get(entries.size() - 2).getStatus();
+        app.setCurrentStatus(previous);
+        app.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
+        appRepo.save(app);
+        appendTimeline(app, previous,
+                "Reverted last autopilot status change", "user");
+        scoreService.markStale(userId);
+        return toResponse(app, true);
+    }
+
     // ── Outcomes ────────────────────────────────────────────────────────────────
 
     @Transactional

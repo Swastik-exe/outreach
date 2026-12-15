@@ -152,6 +152,10 @@ export interface AiConsentResponse {
   consentedAt: string | null;
 }
 
+export interface InboxAutopilotResponse {
+  enabled: boolean;
+}
+
 export interface UpdateAiConsentRequest {
   consent: boolean;
 }

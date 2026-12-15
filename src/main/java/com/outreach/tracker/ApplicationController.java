@@ -95,4 +95,10 @@ public class ApplicationController {
         appService.recordOutcome(id, CurrentUser.getUserId(), req);
         return ApiResponse.ok(null);
     }
+
+    @PostMapping("/{id}/undo-autopilot")
+    public ApiResponse<ApplicationResponse> undoAutopilot(@PathVariable UUID id) {
+        return ApiResponse.ok(appService.undoAutopilot(
+                id, CurrentUser.getUserId()));
+    }
 }

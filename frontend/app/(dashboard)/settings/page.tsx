@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/context/auth';
-import type { AiConsentResponse, ForwardingAddressResponse } from '@/lib/types';
+import type { AiConsentResponse, ForwardingAddressResponse, InboxAutopilotResponse } from '@/lib/types';
 import { ApplicationSkeleton } from '@/components/tracker/ApplicationSkeleton';
 import { ErrorState } from '@/components/tracker/TrackerStates';
 import { cn } from '@/lib/utils';
@@ -22,13 +22,16 @@ export default function SettingsPage() {
   const [toastTone, setToastTone] = useState<'ok' | 'info'>('ok');
   const [aiConsent, setAiConsent] = useState<AiConsentResponse | null>(null);
   const [consentBusy, setConsentBusy] = useState(false);
+  const [autopilot, setAutopilot] = useState(false);
+  const [autopilotBusy, setAutopilotBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const [forwardingResult, consentResult] = await Promise.all([
+    const [forwardingResult, consentResult, autopilotResult] = await Promise.all([
       api.get<ForwardingAddressResponse>('/settings/forwarding'),
       api.get<AiConsentResponse>('/account/ai-consent'),
+      api.get<InboxAutopilotResponse>('/account/inbox-autopilot'),
     ]);
     if (!forwardingResult.success || !forwardingResult.data) {
       setError(forwardingResult.error ?? 'Could not load your forwarding address.');
@@ -39,6 +42,9 @@ export default function SettingsPage() {
     }
     if (consentResult.success && consentResult.data) {
       setAiConsent(consentResult.data);
+    }
+    if (autopilotResult.success && autopilotResult.data) {
+      setAutopilot(autopilotResult.data.enabled);
     }
   }, []);
 
@@ -60,6 +66,25 @@ export default function SettingsPage() {
       setTimeout(() => setToast(''), 2800);
     }
     setConsentBusy(false);
+  }
+
+  async function updateInboxAutopilot(enabled: boolean) {
+    setAutopilotBusy(true);
+    const res = await api.put<InboxAutopilotResponse>(
+      '/account/inbox-autopilot',
+      { enabled },
+    );
+    if (res.success && res.data) {
+      setAutopilot(res.data.enabled);
+      setToastTone('ok');
+      setToast(enabled ? 'Inbox autopilot enabled' : 'Inbox autopilot disabled');
+      setTimeout(() => setToast(''), 2600);
+    } else {
+      setToastTone('info');
+      setToast(res.error ?? 'Could not update inbox autopilot.');
+      setTimeout(() => setToast(''), 2800);
+    }
+    setAutopilotBusy(false);
   }
 
   async function copyAddress() {
@@ -194,6 +219,29 @@ export default function SettingsPage() {
             className="min-h-11 px-4 rounded-[10px] border border-border bg-surface text-text text-[13px] font-semibold hover:border-primary/50 disabled:opacity-60"
           >
             {consentBusy ? 'Saving…' : aiConsent?.consented ? 'Withdraw consent' : 'Allow external AI'}
+          </button>
+        </div>
+      </section>
+
+      <section aria-label="Inbox autopilot" className="bg-card border border-border rounded-2xl px-[22px] py-5">
+        <h2 className="font-space font-semibold text-[15px] m-0 mb-1.5">Inbox autopilot</h2>
+        <p className="text-[13.5px] text-muted text-pretty max-w-[70ch]">
+          When enabled, high-confidence forwarded application emails can create or update your own
+          tracker entries. Outreach never sends email to employers or recruiters.
+        </p>
+        <div className="mt-3.5 flex items-center justify-between gap-3 flex-wrap">
+          <span className="text-sm font-semibold text-text">
+            {autopilot ? 'Autopilot enabled' : 'Autopilot off'}
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autopilot}
+            disabled={autopilotBusy}
+            onClick={() => updateInboxAutopilot(!autopilot)}
+            className="min-h-11 px-4 rounded-[10px] border border-border bg-surface text-text text-[13px] font-semibold hover:border-primary/50 disabled:opacity-60"
+          >
+            {autopilotBusy ? 'Saving…' : autopilot ? 'Turn off' : 'Turn on'}
           </button>
         </div>
       </section>
