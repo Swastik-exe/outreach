@@ -1,4 +1,4 @@
-const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+import { SUPPORT_EMAIL } from '@/lib/config';
 
 export default function AccountDeletionPage() {
   return (
@@ -11,16 +11,16 @@ export default function AccountDeletionPage() {
       </p>
       <p className="mt-4 text-muted">
         If you cannot sign in, request deletion by contacting support
-        {supportEmail ? (
+        {SUPPORT_EMAIL ? (
           <>
             {' '}at{' '}
-            <a className="text-primary-lt underline" href={`mailto:${supportEmail}`}>
-              {supportEmail}
+            <a className="text-primary-lt underline" href={`mailto:${SUPPORT_EMAIL}`}>
+              {SUPPORT_EMAIL}
             </a>
             .
           </>
         ) : (
-          '. The service operator must configure NEXT_PUBLIC_SUPPORT_EMAIL before publishing this page.'
+          '. If you cannot sign in, use the account deletion support shown in Settings.'
         )}
       </p>
       <h2 className="mt-8 font-space text-xl font-semibold">What remains</h2>

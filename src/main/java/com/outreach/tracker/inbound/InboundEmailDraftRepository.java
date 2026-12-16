@@ -21,6 +21,7 @@ public interface InboundEmailDraftRepository extends JpaRepository<InboundEmailD
     Page<InboundEmailDraft> findByUserIdAndStatusOrderByCreatedAtDesc(
             UUID userId, String status, Pageable pageable);
     List<InboundEmailDraft> findByUserId(UUID userId);
+    long countByUserIdAndStatus(UUID userId, String status);
     Optional<InboundEmailDraft> findByIdAndUserId(UUID id, UUID userId);
 
     /**
@@ -46,4 +47,11 @@ public interface InboundEmailDraftRepository extends JpaRepository<InboundEmailD
                AND raw_payload IS NULL
             """, nativeQuery = true)
     int deleteResolvedBefore(@Param("cutoff") OffsetDateTime cutoff);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+            DELETE FROM inbound_email_drafts
+             WHERE created_at < :cutoff
+            """, nativeQuery = true)
+    int deleteOlderThan(@Param("cutoff") OffsetDateTime cutoff);
 }

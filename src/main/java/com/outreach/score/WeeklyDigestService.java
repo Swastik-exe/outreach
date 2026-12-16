@@ -99,7 +99,7 @@ public class WeeklyDigestService {
         int scoreChange = computeWeeklyChange(userId, current);
 
         OffsetDateTime now = OffsetDateTime.now(ZoneId.of("Asia/Kolkata"));
-        int followUpsDue = applicationRepository.findFollowUpsDue(userId, now).size();
+        int followUpsDue = (int) applicationRepository.countFollowUpsDue(userId, now);
         boolean resumeNudge = false;
         if (isPlacementSeason(now.toLocalDate().getMonthValue())) {
             resumeNudge = resumeRepository.findByUserIdAndIsActiveTrue(userId)

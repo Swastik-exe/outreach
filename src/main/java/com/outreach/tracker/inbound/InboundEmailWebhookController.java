@@ -105,7 +105,7 @@ public class InboundEmailWebhookController {
         }
 
         // ── 4. Per-user draft cap ─────────────────────────────────────────────
-        long pendingCount = draftRepo.findByUserIdAndStatus(userId, "pending_confirm").size();
+        long pendingCount = draftRepo.countByUserIdAndStatus(userId, "pending_confirm");
         if (pendingCount >= DRAFT_CAP) {
             log.warn("Draft cap ({}) reached for user {}", DRAFT_CAP, userId);
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)

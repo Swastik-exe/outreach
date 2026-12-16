@@ -2,10 +2,9 @@
 
 import type { ApiResponse, TokenResponse } from './types';
 import { captureApiFailure } from './monitoring';
+import { API_BASE_URL } from './config';
 
-const BASE_URL =
-  (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) ||
-  'http://localhost:8080/api/v1';
+const BASE_URL = API_BASE_URL;
 
 /** Bound hung requests (Render cold starts can take 10–30s). */
 const REQUEST_TIMEOUT_MS = 45_000;

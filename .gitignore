@@ -35,7 +35,15 @@ PR-DESCRIPTION*.md
 .project
 .settings/
 *.eclipse
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+target-cli/
+.logs/
+INSPECTION-*.md
+OUTREACH-*.md
 *.code-workspace
 
 # OS

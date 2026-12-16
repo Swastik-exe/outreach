@@ -1,6 +1,5 @@
 package com.outreach.billing;
 
-import com.outreach.billing.SubStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -9,12 +8,19 @@ import org.springframework.stereotype.Repository;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
+import org.springframework.data.domain.Pageable;
 
 @Repository
 public interface SubscriptionRepository extends JpaRepository<Subscription, UUID> {
     Optional<Subscription> findByUserId(UUID userId);
     Optional<Subscription> findByRazorpayOrderId(String razorpayOrderId);
     Optional<Subscription> findByRazorpaySubscriptionId(String razorpaySubscriptionId);
+
+    List<Subscription> findByStatusAndPeriodEndBefore(
+            SubStatus status,
+            OffsetDateTime now,
+            Pageable pageable);
 
     @Query("""
             SELECT COALESCE(SUM(s.amountInr), 0)

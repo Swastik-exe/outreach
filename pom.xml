@@ -19,6 +19,7 @@
 
     <properties>
         <java.version>25</java.version>
+        <outreach.buildDir>target</outreach.buildDir>
         <lombok.version>1.18.48</lombok.version>
         <shedlock.version>5.13.0</shedlock.version>
         <resilience4j.version>2.2.0</resilience4j.version>
@@ -184,6 +185,7 @@
     </dependencies>
 
     <build>
+        <directory>${outreach.buildDir}</directory>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

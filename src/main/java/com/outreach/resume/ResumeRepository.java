@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.time.OffsetDateTime;
 
 @Repository
 public interface ResumeRepository extends JpaRepository<Resume, UUID> {
@@ -22,6 +23,21 @@ public interface ResumeRepository extends JpaRepository<Resume, UUID> {
     Optional<Resume> findByUserIdAndIsActiveTrue(UUID userId);
 
     Optional<Resume> findByIdAndUser_Id(UUID id, UUID userId);
+
+    long countByUserId(UUID userId);
+
+    @Query("""
+            SELECT r FROM Resume r
+            WHERE r.analysisStatus IN ('pending', 'processing', 'failed')
+              AND r.updatedAt IS NOT NULL
+              AND r.updatedAt < :cutoff
+              AND r.analysisAttempts < :maxAttempts
+            ORDER BY r.updatedAt ASC
+            """)
+    Page<Resume> findStuckAnalysisCandidates(
+            @Param("cutoff") OffsetDateTime cutoff,
+            @Param("maxAttempts") int maxAttempts,
+            Pageable pageable);
 
     /**
      * Deactivates all active resumes for a user EXCEPT the given one.

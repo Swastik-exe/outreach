@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, tokenStore } from '@/lib/api';
+import { API_BASE_URL } from '@/lib/config';
 import { pageContent } from '@/lib/page';
 import type {
   CareerScoreResponse,
@@ -88,11 +89,8 @@ export default function CohortPage() {
   const bandMeta = score ? getBandMeta(score.band) : null;
 
   const fetchShareCard = async (): Promise<Blob | null> => {
-    const base =
-      (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) ||
-      'http://localhost:8080/api/v1';
     const token = tokenStore.get();
-    const res = await fetch(`${base}/career-score/share-card?variant=progress`, {
+    const res = await fetch(`${API_BASE_URL}/career-score/share-card?variant=progress`, {
       credentials: 'include',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });

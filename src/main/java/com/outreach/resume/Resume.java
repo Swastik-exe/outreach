@@ -76,8 +76,15 @@ public class Resume {
     @Column(name = "is_active")
     private Boolean isActive;
 
+    @Column(name = "analysis_attempts", nullable = false)
+    @Builder.Default
+    private Integer analysisAttempts = 0;
+
     @Column(name = "created_at")
     private OffsetDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private OffsetDateTime updatedAt;
 
     @Column(name = "analyzed_at")
     private OffsetDateTime analyzedAt;

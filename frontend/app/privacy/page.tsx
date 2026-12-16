@@ -1,3 +1,5 @@
+import { SUPPORT_EMAIL } from '@/lib/config';
+
 export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-[760px] px-5 py-12 text-text">
@@ -35,14 +37,14 @@ export default function PrivacyPage() {
           Account deletion instructions
         </a>
       </p>
-      {process.env.NEXT_PUBLIC_SUPPORT_EMAIL && (
+      {SUPPORT_EMAIL && (
         <p className="mt-4 text-sm text-muted">
           Privacy and deletion requests:{' '}
           <a
             className="text-primary-lt underline"
-            href={`mailto:${process.env.NEXT_PUBLIC_SUPPORT_EMAIL}`}
+            href={`mailto:${SUPPORT_EMAIL}`}
           >
-            {process.env.NEXT_PUBLIC_SUPPORT_EMAIL}
+            {SUPPORT_EMAIL}
           </a>
         </p>
       )}

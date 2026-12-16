@@ -1,4 +1,11 @@
 /** @type {import('next').NextConfig} */
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL;
+if ((process.env.VERCEL === '1' || process.env.DEPLOYMENT_ENV === 'production')
+    && configuredApiUrl
+    && !configuredApiUrl.startsWith('https://')) {
+  throw new Error('NEXT_PUBLIC_API_URL must use https:// in production');
+}
+
 const nextConfig = {
   async headers() {
     return [

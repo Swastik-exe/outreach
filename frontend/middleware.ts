@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { API_BASE_URL } from './lib/config';
 
 function getCsp(nonce: string): string {
-  const apiUrl =
-    process.env.NEXT_PUBLIC_API_URL ??
-    (process.env.NODE_ENV === 'development'
-      ? 'http://localhost:8080/api/v1'
-      : 'https://outreach-u35s.onrender.com/api/v1');
-  const apiOrigin = new URL(apiUrl).origin;
+  const apiOrigin = new URL(API_BASE_URL).origin;
   const devSources =
     process.env.NODE_ENV === 'development'
       ? " 'unsafe-eval' ws://localhost:3000"
