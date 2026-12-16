@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Vortex loader — purple outer arc (CW 0.9s) + teal inner arc (CCW 1.5s).
+ * Vortex loader — volt outer arc (CW 0.9s) + teal inner arc (CCW 1.5s).
  * Matches design-reference/Vortex.dc.html. Honours prefers-reduced-motion via CSS.
  */
 type VortexSize = 'xl' | 'lg' | 'sm' | number;
@@ -44,7 +44,7 @@ export function VortexLoader({
             cy="24"
             r="19"
             fill="none"
-            stroke="#22304A"
+            stroke="rgba(255,255,255,.08)"
             strokeWidth={cfg.swOuter}
             opacity={0.55}
           />
@@ -59,7 +59,7 @@ export function VortexLoader({
             cy="24"
             r="19"
             fill="none"
-            stroke="#7C3AED"
+            stroke="#D4FF24"
             strokeWidth={cfg.swOuter}
             strokeLinecap="round"
             strokeDasharray="34 85.4"
@@ -76,7 +76,7 @@ export function VortexLoader({
             cy="24"
             r="12"
             fill="none"
-            stroke="#2DD4BF"
+            stroke="#3EE08F"
             strokeWidth={cfg.swInner}
             strokeLinecap="round"
             strokeDasharray="17 58.4"

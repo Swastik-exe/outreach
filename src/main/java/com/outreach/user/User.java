@@ -65,6 +65,10 @@ public class User {
     @Column(name = "ai_processing_consent_at")
     private OffsetDateTime aiProcessingConsentAt;
 
+    @Column(name = "inbox_autopilot_enabled", nullable = false)
+    @Builder.Default
+    private Boolean inboxAutopilotEnabled = false;
+
     @Column(name = "created_at")
     private OffsetDateTime createdAt;
 

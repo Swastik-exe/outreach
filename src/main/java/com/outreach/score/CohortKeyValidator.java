@@ -15,7 +15,10 @@ public final class CohortKeyValidator {
     /**
      * Builds a canonical cohort key {@code role|year} or returns null if invalid.
      */
-    public static String buildKey(String targetRole, Integer graduationYear) {
+    @org.springframework.lang.Nullable
+    public static String buildKey(
+            @org.springframework.lang.Nullable String targetRole,
+            @org.springframework.lang.Nullable Integer graduationYear) {
         if (targetRole == null || graduationYear == null) return null;
         String role = targetRole.trim().toLowerCase();
         if (!TargetRoleTaxonomy.ROLES.contains(role)) return null;

@@ -79,8 +79,9 @@ public class ResumeParser {
             log.warn("Tika parse timed out after {}s", TIMEOUT_SECONDS);
             return ParseResult.failure("PDF parsing timed out. Please try again with a smaller file.");
         } catch (ExecutionException e) {
-            log.warn("Tika parse failed: {}", e.getCause().getMessage());
-            return ParseResult.failure("Could not read PDF content: " + e.getCause().getMessage());
+            Throwable cause = e.getCause();
+            log.warn("Tika parse failed", cause);
+            return ParseResult.failure("Could not read PDF content.");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return ParseResult.failure("Parsing interrupted");

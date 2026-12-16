@@ -112,6 +112,33 @@ public class GeminiProvider implements AiProvider {
         return ResponseSchemaValidator.parse(jsonText, providerName(), model, tokens[0], tokens[1]);
     }
 
+    public AiTextResponse analyzeText(String prompt) throws ProviderFailureException {
+        ObjectNode body = MAPPER.createObjectNode();
+        body.putArray("contents").addObject().putArray("parts").addObject().put("text", prompt);
+        body.putObject("generationConfig").put("maxOutputTokens", 300);
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(BASE_URL.formatted(model) + "?key=" + apiKey))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(MAPPER.writeValueAsString(body)))
+                    .timeout(timeout)
+                    .build();
+            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                throw new ProviderFailureException("Gemini returned HTTP " + response.statusCode());
+            }
+            String text = extractTextFromGeminiResponse(response.body());
+            int[] tokens = extractTokenUsage(response.body());
+            return new AiTextResponse(text, providerName(), model, tokens[0], tokens[1]);
+        } catch (SchemaValidationException e) {
+            throw new ProviderFailureException("Gemini response parsing failed", e);
+        } catch (ProviderFailureException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ProviderFailureException("Gemini text request failed: " + e.getMessage(), e);
+        }
+    }
+
     private String extractTextFromGeminiResponse(String responseBody) throws SchemaValidationException {
         try {
             JsonNode root = MAPPER.readTree(responseBody);
@@ -134,7 +161,7 @@ public class GeminiProvider implements AiProvider {
 
     private String buildPrompt(AiRequest request) {
         String role = request.targetRole() != null ? request.targetRole() : "Software Engineer";
-        String resumeText = PromptSanitizer.sanitize(request.resumeText());
+        String resumeText = PiiRedactor.redact(PromptSanitizer.sanitize(request.resumeText()));
         return """
                 [PROMPT_VERSION=%d]
                 You are a professional resume analyst. Analyze the following resume for a "%s" role.

@@ -11,6 +11,7 @@ import {
   authLabelClass,
   authPrimaryBtnClass,
 } from '@/components/AuthShell';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 
 function VerifyForm() {
   const searchParams = useSearchParams();
@@ -27,6 +28,7 @@ function VerifyForm() {
   );
   const [resendMsg, setResendMsg] = useState('');
   const [resending, setResending] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
   const autoVerifyRan = useRef(false);
 
   const verifyToken = useCallback(
@@ -69,7 +71,10 @@ function VerifyForm() {
     e.preventDefault();
     setResendMsg('');
     setResending(true);
-    const res = await api.post('/auth/resend-verification', { email: email.trim() });
+    const res = await api.post('/auth/resend-verification', {
+      email: email.trim(),
+      turnstileToken,
+    });
     setResending(false);
     if (res.success) {
       setResendMsg('Sent — check spam too.');
@@ -97,7 +102,7 @@ function VerifyForm() {
               height="21"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#2DD4BF"
+              stroke="#3EE08F"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -156,12 +161,13 @@ function VerifyForm() {
           </form>
 
           <form onSubmit={handleResend} className="w-full mt-4 text-left">
+            <TurnstileWidget onToken={setTurnstileToken} />
             <p className="text-[13px] text-dim mb-2">
               Didn&apos;t get it?{' '}
               <button
                 type="submit"
                 disabled={resending}
-                className="border-none bg-transparent text-primary-lt font-semibold text-[13px] cursor-pointer p-0 hover:text-[#C4B5FD] disabled:opacity-50"
+                className="border-none bg-transparent text-primary-lt font-semibold text-[13px] cursor-pointer p-0 hover:text-[#D4FF24] disabled:opacity-50"
               >
                 {resending ? 'Sending…' : resendMsg || 'Resend'}
               </button>

@@ -4,5 +4,5 @@ import jakarta.validation.constraints.NotBlank;
 
 public record StatusUpdateRequest(
         @NotBlank String status,
-        String notes
+        @org.springframework.lang.Nullable String notes
 ) {}

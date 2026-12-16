@@ -4,6 +4,7 @@ import com.outreach.notification.NotificationService;
 import com.outreach.tracker.ApplicationRepository;
 import com.outreach.user.User;
 import com.outreach.user.UserRepository;
+import com.outreach.resume.ResumeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,6 +39,10 @@ public class WeeklyDigestService {
     private final CohortService cohortService;
     private final NotificationService notificationService;
     private final StringRedisTemplate redis;
+    private final ResumeRepository resumeRepository;
+
+    @Value("${app.placement-season-months:7-12}")
+    private String placementSeasonMonths;
 
     @Value("${app.frontend-url:http://localhost:3000}")
     private String frontendUrl;
@@ -94,7 +99,14 @@ public class WeeklyDigestService {
         int scoreChange = computeWeeklyChange(userId, current);
 
         OffsetDateTime now = OffsetDateTime.now(ZoneId.of("Asia/Kolkata"));
-        int followUpsDue = applicationRepository.findFollowUpsDue(userId, now).size();
+        int followUpsDue = (int) applicationRepository.countFollowUpsDue(userId, now);
+        boolean resumeNudge = false;
+        if (isPlacementSeason(now.toLocalDate().getMonthValue())) {
+            resumeNudge = resumeRepository.findByUserIdAndIsActiveTrue(userId)
+                    .map(resume -> resume.getCreatedAt() == null
+                            || resume.getCreatedAt().isBefore(now.minusDays(60)))
+                    .orElse(true);
+        }
 
         String insight = score.getNextAction();
         if (insight == null || insight.isBlank()) {
@@ -113,7 +125,8 @@ public class WeeklyDigestService {
             redis.opsForValue().set(redisKey, currentBand);
         }
 
-        if (scoreChange == 0 && followUpsDue == 0 && insight == null && bandChangedLine == null) {
+        if (scoreChange == 0 && followUpsDue == 0 && insight == null
+                && bandChangedLine == null && !resumeNudge) {
             return false;
         }
 
@@ -138,6 +151,10 @@ public class WeeklyDigestService {
         if (bandChangedLine != null) {
             body.append(bandChangedLine).append("\n");
         }
+        if (resumeNudge) {
+            body.append("A resume refresh may help: your active resume is older than 60 days "
+                    + "or isn't uploaded yet.\n");
+        }
 
         notificationService.create(
                 user,
@@ -154,5 +171,18 @@ public class WeeklyDigestService {
         return historyRepository.findByUserIdAndRecordedDate(userId, weekAgo)
                 .map(h -> current - (h.getOverallScore() != null ? h.getOverallScore() : 0))
                 .orElse(0);
+    }
+
+    private boolean isPlacementSeason(int month) {
+        try {
+            String[] parts = placementSeasonMonths.split("-");
+            int start = Integer.parseInt(parts[0].trim());
+            int end = Integer.parseInt(parts[parts.length - 1].trim());
+            return start <= end
+                    ? month >= start && month <= end
+                    : month >= start || month <= end;
+        } catch (Exception e) {
+            return month >= 7 && month <= 12;
+        }
     }
 }

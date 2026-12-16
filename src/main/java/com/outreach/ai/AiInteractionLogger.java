@@ -1,6 +1,7 @@
 package com.outreach.ai;
 
 import com.outreach.ai.provider.AiResponse;
+import com.outreach.ai.provider.AiTextResponse;
 import com.outreach.user.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -66,6 +67,35 @@ public class AiInteractionLogger {
             repo.save(record);
         } catch (Exception e) {
             log.error("Failed to log AI interaction: {}", e.getMessage(), e);
+        }
+    }
+
+    @Async("freePool")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void logText(UUID userId, String taskType, AiTextResponse response,
+                        long latencyMs, boolean success) {
+        try {
+            BigDecimal cost = computeCost(response.model(),
+                    response.inputTokens(), response.outputTokens());
+
+            User userRef = userId != null ? new User() : null;
+            if (userRef != null) userRef.setId(userId);
+
+            repo.save(AiInteraction.builder()
+                    .user(userRef)
+                    .taskType(taskType)
+                    .provider(response.provider())
+                    .model(response.model())
+                    .inputTokens(response.inputTokens())
+                    .outputTokens(response.outputTokens())
+                    .costUsd(cost)
+                    .latencyMs((int) latencyMs)
+                    .cacheHit(false)
+                    .success(success)
+                    .createdAt(OffsetDateTime.now())
+                    .build());
+        } catch (Exception e) {
+            log.error("Failed to log AI text interaction: {}", e.getMessage(), e);
         }
     }
 

@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -312,16 +313,14 @@ public class SubscriptionService {
     public int sweepExpiredSubscriptions() {
         OffsetDateTime now = OffsetDateTime.now();
         int count = 0;
-        for (Subscription sub : subRepo.findAll()) {
-            if (sub.getStatus() == SubStatus.active
-                    && sub.getPeriodEnd() != null
-                    && sub.getPeriodEnd().isBefore(now)) {
-                sub.setStatus(SubStatus.expired);
-                sub.setUpdatedAt(now);
-                subRepo.save(sub);
-                demoteUser(sub.getUser());
-                count++;
-            }
+        var expired = subRepo.findByStatusAndPeriodEndBefore(
+                SubStatus.active, now, PageRequest.of(0, 500));
+        for (Subscription sub : expired) {
+            sub.setStatus(SubStatus.expired);
+            sub.setUpdatedAt(now);
+            subRepo.save(sub);
+            demoteUser(sub.getUser());
+            count++;
         }
         return count;
     }
@@ -376,11 +375,4 @@ public class SubscriptionService {
         return plan.trim();
     }
 
-    private int monthsForPlan(String plan) {
-        return switch (plan.toLowerCase()) {
-            case "annual" -> 12;
-            case "monthly" -> 1;
-            default -> PlanConfig.SEASON_PASS_MONTHS;
-        };
-    }
 }

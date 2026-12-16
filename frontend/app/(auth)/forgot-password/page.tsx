@@ -11,11 +11,13 @@ import {
   authPrimaryBtnClass,
   authSecondaryBtnClass,
 } from '@/components/AuthShell';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'sent' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -23,6 +25,7 @@ export default function ForgotPasswordPage() {
     setErrorMsg('');
     const res = await api.post<void>('/auth/forgot-password', {
       email: email.trim(),
+      turnstileToken,
     } satisfies ForgotPasswordRequest);
     if (res.success) {
       setStatus('sent');
@@ -42,7 +45,7 @@ export default function ForgotPasswordPage() {
               height="21"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#2DD4BF"
+              stroke="#3EE08F"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -94,6 +97,8 @@ export default function ForgotPasswordPage() {
                 placeholder="you@example.com"
               />
             </label>
+
+            <TurnstileWidget onToken={setTurnstileToken} />
 
             <button
               type="submit"

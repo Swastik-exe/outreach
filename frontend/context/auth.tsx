@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { api, tokenStore } from '@/lib/api';
+import { api, tokenStore, tryRefresh } from '@/lib/api';
 import { isPlatformAdmin as checkAdmin, roleFromToken } from '@/lib/jwt';
 import type { LoginRequest, RegisterRequest, TokenResponse } from '@/lib/types';
 
@@ -43,27 +43,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080/api/v1'}/auth/refresh`,
-          { method: 'POST', credentials: 'include' }
-        );
-        if (res.ok) {
-          const body = await res.json() as { success: boolean; data?: TokenResponse };
-          if (body.success && body.data?.accessToken) {
-            tokenStore.set(body.data.accessToken);
-            const roleInfo = syncRoleFromToken();
-            setState({
-              isAuthenticated: true,
-              isLoading: false,
-              role: body.data.role ?? roleInfo.role,
-              isPlatformAdmin: (body.data.role ?? roleInfo.role) === 'PLATFORM_ADMIN',
-            });
-            return;
-          }
-        }
-      } catch {
-        // logged out
+      const refreshed = await tryRefresh();
+      if (refreshed) {
+        const roleInfo = syncRoleFromToken();
+        setState({
+          isAuthenticated: true,
+          isLoading: false,
+          role: roleInfo.role,
+          isPlatformAdmin: roleInfo.isPlatformAdmin,
+        });
+        return;
       }
       setState({
         isAuthenticated: false,

@@ -49,6 +49,7 @@ public class SecurityConfig {
             "/api/v1/inbound-email/webhook",
             "/api/v1/webhooks/razorpay",
             "/api/v1/subscription/pricing",
+            "/internal/jobs/tick",
             "/login/oauth2/**",
             "/oauth2/**"
     };
@@ -76,8 +77,6 @@ public class SecurityConfig {
                     .httpStrictTransportSecurity(hsts -> hsts
                             .includeSubDomains(true)
                             .maxAgeInSeconds(31_536_000))
-                    .addHeaderWriter(new StaticHeadersWriter("Strict-Transport-Security",
-                            "max-age=31536000; includeSubDomains"))
                     .addHeaderWriter(new StaticHeadersWriter("Permissions-Policy",
                             "camera=(), microphone=(), geolocation=()"))
                     .contentSecurityPolicy(csp -> csp

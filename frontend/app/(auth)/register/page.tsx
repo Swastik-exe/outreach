@@ -11,6 +11,7 @@ import {
   authLabelClass,
   authPrimaryBtnClass,
 } from '@/components/AuthShell';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -19,12 +20,14 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [consent, setConsent] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const result = await register({ email, password });
+    const result = await register({ email, password, turnstileToken, consent });
     setLoading(false);
     if (result.error) {
       setError(result.error);
@@ -43,7 +46,7 @@ export default function RegisterPage() {
               height="21"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#2DD4BF"
+              stroke="#3EE08F"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -102,6 +105,21 @@ export default function RegisterPage() {
             className={authInputClass}
             placeholder="you@example.com"
           />
+        </label>
+
+        <TurnstileWidget onToken={setTurnstileToken} />
+
+        <label className="flex items-start gap-2 text-[12.5px] text-muted">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            className="mt-0.5"
+          />
+          <span>
+            I agree to the <Link href="/terms" className="text-primary-lt">Terms</Link> and{' '}
+            <Link href="/privacy" className="text-primary-lt">Privacy Policy</Link>.
+          </span>
         </label>
 
         <label>

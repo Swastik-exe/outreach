@@ -46,13 +46,13 @@ export function TabBar() {
       className="shell:hidden fixed left-0 right-0 bottom-0 z-40 flex border-t border-border chrome-sticky"
       style={{
         /* Solid fill — backdrop-blur on fixed chrome tanks scroll FPS on mobile */
-        background: '#0B1220',
+        background: '#06080D',
         padding: '6px 8px calc(6px + env(safe-area-inset-bottom))',
       }}
     >
       {TABS.map(({ id, label, href }) => {
         const isOn = id === active;
-        const color = isOn ? '#A78BFA' : '#A5B4C3';
+        const color = isOn ? '#D4FF24' : '#B8C0CC';
         return (
           <Link
             key={id}

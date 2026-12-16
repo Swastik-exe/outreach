@@ -189,8 +189,8 @@ export default function HistoryPage() {
               onClick={() => setRange(n)}
               className="h-[34px] px-3.5 rounded-lg border-none font-sans text-[13px] font-semibold cursor-pointer transition-colors duration-200"
               style={{
-                background: range === n ? '#7C3AED' : 'transparent',
-                color: range === n ? '#FFFFFF' : '#A5B4C3',
+                background: range === n ? '#D4FF24' : 'transparent',
+                color: range === n ? '#FFFFFF' : '#B8C0CC',
               }}
             >
               {n}d
@@ -227,7 +227,7 @@ export default function HistoryPage() {
               {periodDelta != null && (
                 <div
                   className="text-[13px] font-semibold"
-                  style={{ color: periodDelta >= 0 ? '#34D399' : '#A5B4C3' }}
+                  style={{ color: periodDelta >= 0 ? '#6EF0AE' : '#B8C0CC' }}
                 >
                   {periodDelta >= 0 ? '▲' : '▼'} {Math.abs(periodDelta)} over {range} days
                 </div>
@@ -256,20 +256,20 @@ export default function HistoryPage() {
                 <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
                   <defs>
                     <linearGradient id="histGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#7C3AED" stopOpacity={0.28} />
-                      <stop offset="100%" stopColor="#7C3AED" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#D4FF24" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="#D4FF24" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
                     strokeDasharray="3 5"
-                    stroke="#22304A"
+                    stroke="rgba(255,255,255,.08)"
                     vertical={false}
                   />
                   {BAND_LINES.map((bl) => (
                     <ReferenceLine
                       key={bl.y}
                       y={bl.y}
-                      stroke="#22304A"
+                      stroke="rgba(255,255,255,.08)"
                       strokeDasharray="3 5"
                       label={{
                         value: bl.label,
@@ -281,16 +281,16 @@ export default function HistoryPage() {
                   ))}
                   <XAxis
                     dataKey="date"
-                    tick={{ fill: '#64748B', fontSize: 10.5 }}
+                    tick={{ fill: '#7D8696', fontSize: 10.5 }}
                     tickLine={false}
-                    axisLine={{ stroke: '#22304A' }}
+                    axisLine={{ stroke: 'rgba(255,255,255,.08)' }}
                     interval="preserveStartEnd"
                     minTickGap={40}
                   />
                   <YAxis
                     domain={[200, 800]}
                     ticks={[200, 300, 500, 750]}
-                    tick={{ fill: '#64748B', fontSize: 10.5, fontFamily: 'var(--font-mono)' }}
+                    tick={{ fill: '#7D8696', fontSize: 10.5, fontFamily: 'var(--font-mono)' }}
                     tickLine={false}
                     axisLine={false}
                     width={42}
@@ -306,10 +306,10 @@ export default function HistoryPage() {
                   <Line
                     type="monotone"
                     dataKey="score"
-                    stroke="#8B5CF6"
+                    stroke="#C4F01F"
                     strokeWidth={2.5}
-                    dot={{ r: 4.5, fill: '#0B1220', stroke: '#8B5CF6', strokeWidth: 2.5 }}
-                    activeDot={{ r: 6, fill: '#0B1220', stroke: '#A78BFA', strokeWidth: 2.5 }}
+                    dot={{ r: 4.5, fill: '#06080D', stroke: '#C4F01F', strokeWidth: 2.5 }}
+                    activeDot={{ r: 6, fill: '#06080D', stroke: '#D4FF24', strokeWidth: 2.5 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -357,7 +357,7 @@ export default function HistoryPage() {
                   const deltaStr =
                     item.delta > 0 ? `+${item.delta}` : item.delta < 0 ? `${item.delta}` : '—';
                   const deltaColor =
-                    item.delta > 0 ? '#34D399' : item.delta < 0 ? '#A5B4C3' : '#64748B';
+                    item.delta > 0 ? '#6EF0AE' : item.delta < 0 ? '#B8C0CC' : '#7D8696';
 
                   return (
                     <div

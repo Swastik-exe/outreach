@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.13</version>
+        <version>3.5.16</version>
         <relativePath/>
     </parent>
 
@@ -18,11 +18,12 @@
     <description>Outreach — career platform skeleton</description>
 
     <properties>
-        <java.version>21</java.version>
-        <lombok.version>1.18.32</lombok.version>
+        <java.version>25</java.version>
+        <outreach.buildDir>target</outreach.buildDir>
+        <lombok.version>1.18.48</lombok.version>
         <shedlock.version>5.13.0</shedlock.version>
         <resilience4j.version>2.2.0</resilience4j.version>
-        <springdoc.version>2.3.0</springdoc.version>
+        <springdoc.version>2.10.2</springdoc.version>
     </properties>
 
     <dependencies>
@@ -155,12 +156,12 @@
         <dependency>
             <groupId>org.apache.tika</groupId>
             <artifactId>tika-core</artifactId>
-            <version>2.9.2</version>
+            <version>3.2.2</version>
         </dependency>
         <dependency>
             <groupId>org.apache.tika</groupId>
-            <artifactId>tika-parsers-standard-package</artifactId>
-            <version>2.9.2</version>
+            <artifactId>tika-parser-pdf-module</artifactId>
+            <version>3.2.2</version>
         </dependency>
 
         <!-- AWS S3 SDK v2 (Cloudflare R2 S3-compatible) -->
@@ -184,6 +185,7 @@
     </dependencies>
 
     <build>
+        <directory>${outreach.buildDir}</directory>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
@@ -197,7 +199,7 @@
                     </excludes>
                 </configuration>
             </plugin>
-            <!-- Surefire: allow ByteBuddy/Mockito inline mock maker to self-attach on Java 21 / WSL.
+            <!-- Surefire: allow ByteBuddy/Mockito inline mock maker to self-attach on Java 25 / WSL.
                  Without these flags Mockito cannot instrument classes and the contextLoads test
                  fails even though the application itself boots fine. -->
             <plugin>
@@ -208,6 +210,7 @@
                         -XX:+EnableDynamicAgentLoading
                         -Djdk.attach.allowAttachSelf=true
                         --add-opens java.base/java.lang=ALL-UNNAMED
+                        -Duser.timezone=UTC
                     </argLine>
                 </configuration>
             </plugin>

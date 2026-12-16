@@ -3,6 +3,7 @@ package com.outreach.notification;
 import com.outreach.auth.EmailNotificationService;
 import com.outreach.user.User;
 import com.outreach.user.UserRepository;
+import com.outreach.admin.AutomationSettingsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ public class NotificationService {
     private final UserRepository userRepo;
     private final EmailNotificationService emailService;
     private final WhatsAppService whatsAppService;
+    private final AutomationSettingsService automationSettingsService;
 
     // ── Create + dispatch ─────────────────────────────────────────────────────
 
@@ -141,6 +143,11 @@ public class NotificationService {
     // ── Private dispatch ──────────────────────────────────────────────────────
 
     private void dispatch(Notification notif, User user, List<String> channels) {
+        if (!automationSettingsService.isOutboundEnabled()) {
+            notif.setDeliveryStatus("pending");
+            notifRepo.save(notif);
+            return;
+        }
         boolean success = true;
 
         if (channels.contains("email")) {

@@ -9,4 +9,6 @@ public class ResendVerificationRequest {
 
     @NotBlank @Email
     private String email;
+
+    private String turnstileToken;
 }

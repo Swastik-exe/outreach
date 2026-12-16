@@ -54,7 +54,7 @@ export function DraftCard({ draft, onResolved }: DraftCardProps) {
     draft.confidence != null ? Math.round(Number(draft.confidence) * 100) : null;
   const confColor =
     confidencePct != null && confidencePct >= 80
-      ? { text: '#34D399', bg: 'rgba(16,185,129,0.12)', border: 'rgba(16,185,129,0.3)' }
+      ? { text: '#6EF0AE', bg: 'rgba(16,185,129,0.12)', border: 'rgba(16,185,129,0.3)' }
       : { text: '#F59E0B', bg: 'rgba(245,158,11,0.12)', border: 'rgba(245,158,11,0.3)' };
 
   return (
@@ -161,7 +161,7 @@ const inputCls = cn(
 
 const btnPrimary = cn(
   'inline-flex h-10 items-center justify-center rounded-[10px] px-4',
-  'text-[13.5px] font-semibold text-white bg-primary transition-colors',
+  'text-[13.5px] font-semibold text-bg bg-primary transition-colors',
   'hover:bg-primary-hover disabled:opacity-50',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
 );

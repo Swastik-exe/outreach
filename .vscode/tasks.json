@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Outreach: DB up",
+      "type": "shell",
+      "command": "docker compose up -d --wait",
+      "problemMatcher": []
+    },
+    {
+      "label": "Outreach: Backend",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev/serve.ps1 -Action start -Service backend",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Outreach: Frontend",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev/serve.ps1 -Action start -Service frontend",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Outreach: Verify",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "Outreach: Stop all",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev/serve.ps1 -Action stop -Service backend; powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev/serve.ps1 -Action stop -Service frontend",
+      "problemMatcher": []
+    }
+  ]
+}

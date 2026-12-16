@@ -75,6 +75,8 @@ public class AuthService {
                 .planTier(PlanTier.free)
                 .isEmailVerified(false)
                 .isSuspended(false)
+                .consentAt(Boolean.TRUE.equals(req.getConsent())
+                        ? OffsetDateTime.now() : null)
                 .trustScore(50)
                 .notifChannel("in_app")
                 .createdAt(OffsetDateTime.now())
@@ -122,11 +124,9 @@ public class AuthService {
         User user = userRepository.findByEmail(req.getEmail().toLowerCase()).orElse(null);
 
         // Constant-time path — always run bcrypt regardless of whether user exists
-        boolean passwordOk = user != null
-                && user.getPasswordHash() != null
-                && passwordEncoder.matches(req.getPassword(), user.getPasswordHash());
-
-        if (!passwordOk) {
+        if (user == null
+                || user.getPasswordHash() == null
+                || !passwordEncoder.matches(req.getPassword(), user.getPasswordHash())) {
             rateLimitService.recordFailedLogin(req.getEmail(), ip);
             // Security F: NEVER reveal whether the email exists
             throw new UnauthorizedException("Incorrect email or password");

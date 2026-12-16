@@ -47,7 +47,8 @@ public class FeedbackService {
         return toResponse(fb);
     }
 
-    private static String sanitize(String val, int max) {
+    @org.springframework.lang.Nullable
+    private static String sanitize(@org.springframework.lang.Nullable String val, int max) {
         if (val == null) return null;
         String trimmed = val.trim();
         return trimmed.length() > max ? trimmed.substring(0, max) : trimmed;

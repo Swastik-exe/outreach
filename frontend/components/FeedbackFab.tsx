@@ -61,7 +61,7 @@ export function FeedbackFab() {
         onClick={() => setOpen(true)}
         className={cn(
           'fixed z-50 flex items-center gap-2 rounded-full shadow-lg',
-          'bg-primary hover:bg-primary-hover text-white font-medium text-sm',
+          'bg-primary hover:bg-primary-hover text-bg font-medium text-sm',
           'min-h-[44px] px-4 py-2',
           // Sit above the mobile TabBar (~74px) below the 820px shell breakpoint
           'bottom-[calc(84px+env(safe-area-inset-bottom))] shell:bottom-[max(1rem,env(safe-area-inset-bottom))]',
@@ -118,7 +118,7 @@ export function FeedbackFab() {
                         'flex-1 min-h-[44px] rounded-lg text-sm font-medium capitalize',
                         'focus-visible:ring-2 focus-visible:ring-primary',
                         type === t
-                          ? 'bg-primary text-white'
+                          ? 'bg-primary text-bg'
                           : 'bg-surface text-muted hover:text-text border border-border',
                       )}
                     >
@@ -144,7 +144,7 @@ export function FeedbackFab() {
                 <button
                   type="submit"
                   disabled={status === 'loading' || !message.trim()}
-                  className="w-full min-h-[44px] rounded-[10px] bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-medium focus-visible:ring-2 focus-visible:ring-primary-hover"
+                  className="w-full min-h-[44px] rounded-[10px] bg-primary hover:bg-primary-hover disabled:opacity-50 text-bg font-medium focus-visible:ring-2 focus-visible:ring-primary-hover"
                 >
                   {status === 'loading' ? 'Sending…' : 'Submit'}
                 </button>

@@ -14,11 +14,11 @@ const COMPONENT_LABELS: Record<string, { label: string; max: number }> = {
 };
 
 const BAR_COLORS: Record<string, string> = {
-  applications: '#8B5CF6',
-  resume:       '#7C3AED',
-  skills:       '#2DD4BF',
+  applications: '#C4F01F',
+  resume:       '#D4FF24',
+  skills:       '#3EE08F',
   profile:      '#F59E0B',
-  github:       '#2DD4BF',
+  github:       '#3EE08F',
   cgpa:         '#F59E0B',
 };
 
@@ -62,7 +62,7 @@ export function ComponentBar({
   const value = data?.value ?? 0;
   const max = data?.max ?? meta.max;
   const pct = max > 0 ? (value / max) * 100 : 0;
-  const barColor = BAR_COLORS[name] ?? '#8B5CF6';
+  const barColor = BAR_COLORS[name] ?? '#C4F01F';
   const cta = CTA_MAP[name] ?? { label: 'View', href: '/dashboard' };
 
   const bar = (
@@ -92,7 +92,7 @@ export function ComponentBar({
               style={{
                 background: rgba(tag.color, 0.12),
                 borderColor: rgba(tag.color, 0.3),
-                color: tag.color === '#8B5CF6' ? '#A78BFA' : tag.color,
+                color: tag.color === '#C4F01F' ? '#D4FF24' : tag.color,
               }}
             >
               {tag.label}
@@ -120,7 +120,7 @@ export function ComponentBar({
               height="15"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#A78BFA"
+              stroke="#D4FF24"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -137,7 +137,7 @@ export function ComponentBar({
             )}
             <Link
               href={cta.href}
-              className="text-[13px] font-semibold text-primary-lt no-underline px-2 py-1.5 rounded-lg hover:text-[#C4B5FD] hover:bg-surface transition-colors duration-150"
+              className="text-[13px] font-semibold text-primary-lt no-underline px-2 py-1.5 rounded-lg hover:text-[#D4FF24] hover:bg-surface transition-colors duration-150"
             >
               {cta.label} →
             </Link>
@@ -204,12 +204,12 @@ export function deriveComponentTag(
     return { label: 'Quick wins here', color: '#F59E0B' };
   }
   if (pct >= 60) {
-    return { label: 'On pace', color: '#8B5CF6' };
+    return { label: 'On pace', color: '#C4F01F' };
   }
   if (pct >= 40) {
-    return { label: 'Growing', color: '#2DD4BF' };
+    return { label: 'Growing', color: '#3EE08F' };
   }
-  return { label: 'Room to grow', color: '#64748B' };
+  return { label: 'Room to grow', color: '#7D8696' };
 }
 
 export { BAR_COLORS };

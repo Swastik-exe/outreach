@@ -18,7 +18,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/dashboard"
-          className="inline-flex items-center justify-center mt-6 h-11 px-5 rounded-[10px] bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors"
+          className="inline-flex items-center justify-center mt-6 h-11 px-5 rounded-[10px] bg-primary hover:bg-primary-hover text-bg text-sm font-semibold transition-colors"
         >
           Back to dashboard
         </Link>

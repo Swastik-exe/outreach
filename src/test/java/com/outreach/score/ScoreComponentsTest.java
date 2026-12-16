@@ -6,7 +6,6 @@ import com.outreach.resume.Resume;
 import com.outreach.tracker.AppSource;
 import com.outreach.tracker.AppStatus;
 import com.outreach.tracker.Application;
-import com.outreach.tracker.ApplicationOutcome;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +13,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 

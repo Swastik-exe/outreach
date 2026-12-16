@@ -105,6 +105,36 @@ public class GroqProvider implements AiProvider {
         return ResponseSchemaValidator.parse(jsonText, providerName(), model, tokens[0], tokens[1]);
     }
 
+    public AiTextResponse analyzeText(String prompt) throws ProviderFailureException {
+        ObjectNode body = MAPPER.createObjectNode();
+        body.put("model", model);
+        body.put("max_tokens", Math.min(maxTokens, 300));
+        body.putArray("messages").addObject()
+                .put("role", "user").put("content", prompt);
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(URL))
+                    .header("Authorization", "Bearer " + apiKey)
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(MAPPER.writeValueAsString(body)))
+                    .timeout(timeout)
+                    .build();
+            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                throw new ProviderFailureException("Groq returned HTTP " + response.statusCode());
+            }
+            String text = extractContent(response.body());
+            int[] tokens = extractTokenUsage(response.body());
+            return new AiTextResponse(text, providerName(), model, tokens[0], tokens[1]);
+        } catch (SchemaValidationException e) {
+            throw new ProviderFailureException("Groq response parsing failed", e);
+        } catch (ProviderFailureException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ProviderFailureException("Groq text request failed: " + e.getMessage(), e);
+        }
+    }
+
     private String extractContent(String body) throws SchemaValidationException {
         try {
             JsonNode root = MAPPER.readTree(body);
@@ -127,7 +157,7 @@ public class GroqProvider implements AiProvider {
 
     private String buildPrompt(AiRequest request) {
         String role = request.targetRole() != null ? request.targetRole() : "Software Engineer";
-        String resumeText = PromptSanitizer.sanitize(request.resumeText());
+        String resumeText = PiiRedactor.redact(PromptSanitizer.sanitize(request.resumeText()));
         return """
                 [PROMPT_VERSION=%d]
                 You are a professional resume analyst. Analyze the following resume for a "%s" role.

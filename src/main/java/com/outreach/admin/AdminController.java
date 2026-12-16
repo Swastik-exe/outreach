@@ -4,6 +4,10 @@ import com.outreach.common.ApiResponse;
 import com.outreach.common.CurrentUser;
 import com.outreach.admin.dto.AdminFeedbackItem;
 import com.outreach.admin.dto.AdminStatsResponse;
+import com.outreach.admin.dto.AdminAutomationItem;
+import com.outreach.admin.dto.AutomationOutboundResponse;
+import com.outreach.admin.dto.AutomationOutboundRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -12,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/admin")
@@ -19,6 +24,31 @@ import java.util.UUID;
 public class AdminController {
 
     private final AdminService adminService;
+    private final AutomationSettingsService automationSettingsService;
+    private final AdminAuthService adminAuthService;
+
+    @GetMapping("/automation/outbound")
+    public ResponseEntity<ApiResponse<AutomationOutboundResponse>> outboundState() {
+        adminAuthService.requirePlatformAdmin(CurrentUser.getUserId());
+        return ResponseEntity.ok(ApiResponse.ok(
+                new AutomationOutboundResponse(
+                        automationSettingsService.isOutboundEnabled())));
+    }
+
+    @PutMapping("/automation/outbound")
+    public ResponseEntity<ApiResponse<AutomationOutboundResponse>> updateOutbound(
+            @Valid @RequestBody AutomationOutboundRequest request) {
+        adminAuthService.requirePlatformAdmin(CurrentUser.getUserId());
+        return ResponseEntity.ok(ApiResponse.ok(
+                new AutomationOutboundResponse(
+                        automationSettingsService.setOutboundEnabled(request.enabled()))));
+    }
+
+    @GetMapping("/automation")
+    public ResponseEntity<ApiResponse<List<AdminAutomationItem>>> automation() {
+        return ResponseEntity.ok(ApiResponse.ok(
+                adminService.getAutomation(CurrentUser.getUserId())));
+    }
 
     @GetMapping("/stats")
     public ResponseEntity<ApiResponse<AdminStatsResponse>> stats() {

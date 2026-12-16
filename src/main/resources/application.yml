@@ -115,6 +115,27 @@ cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001}
 
 app:
+  automation:
+    outbound-enabled: ${AUTOMATION_OUTBOUND_ENABLED:true}
+    missed-run-grace: ${AUTOMATION_MISSED_RUN_GRACE:PT30M}
+    inbound-draft-ttl: ${AUTOMATION_INBOUND_DRAFT_TTL:P14D}
+    job-run-retention: ${AUTOMATION_JOB_RUN_RETENTION:P90D}
+    stuck-resume-analysis-age: ${AUTOMATION_STUCK_RESUME_ANALYSIS_AGE:PT15M}
+    github-stale-refresh-age: ${AUTOMATION_GITHUB_STALE_REFRESH_AGE:P7D}
+    follow-up-reminder-ttl: ${AUTOMATION_FOLLOW_UP_REMINDER_TTL:P7D}
+    retry:
+      first-delay: ${AUTOMATION_RETRY_FIRST_DELAY:PT1M}
+      second-delay: ${AUTOMATION_RETRY_SECOND_DELAY:PT5M}
+      third-delay: ${AUTOMATION_RETRY_THIRD_DELAY:PT15M}
+  auth:
+    purge-grace: ${AUTH_TOKEN_PURGE_GRACE:PT0S}
+  placement-season-months: ${PLACEMENT_SEASON_MONTHS:7-12}
+  alert:
+    admin-email: ${ADMIN_ALERT_EMAIL:}
+    webhook-url: ${ALERT_WEBHOOK_URL:}
+    heartbeat-base-url: ${HEARTBEAT_BASE_URL:}
+  turnstile:
+    secret-key: ${TURNSTILE_SECRET_KEY:}
   # Render provides RENDER_GIT_COMMIT at runtime. Exposing it through /meta/build
   # lets deployment automation prove that the intended revision is actually live.
   build-tag: ${BUILD_TAG:${RENDER_GIT_COMMIT:local}}

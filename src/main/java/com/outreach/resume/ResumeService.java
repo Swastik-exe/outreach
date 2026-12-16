@@ -13,7 +13,6 @@ import com.outreach.user.User;
 import com.outreach.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -78,7 +77,7 @@ public class ResumeService {
         }
 
         // --- Determine next version number ---
-        int nextVersion = resumeRepo.findByUserIdOrderByCreatedAtDesc(userId).size() + 1;
+        int nextVersion = (int) resumeRepo.countByUserId(userId) + 1;
 
         // --- Create resume row (status = processing) ---
         Resume resume = Resume.builder()

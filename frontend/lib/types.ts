@@ -35,10 +35,18 @@ export interface LoginRequest {
 export interface RegisterRequest {
   email: string;
   password: string;
+  turnstileToken?: string;
+  consent?: boolean;
 }
 
 export interface ForgotPasswordRequest {
   email: string;
+  turnstileToken?: string;
+}
+
+export interface ResendVerificationRequest {
+  email: string;
+  turnstileToken?: string;
 }
 
 export interface ResetPasswordRequest {
@@ -140,6 +148,19 @@ export interface UploadResponse {
   message: string;
 }
 
+export interface AiConsentResponse {
+  consented: boolean;
+  consentedAt: string | null;
+}
+
+export interface InboxAutopilotResponse {
+  enabled: boolean;
+}
+
+export interface UpdateAiConsentRequest {
+  consent: boolean;
+}
+
 /** Safely parse the aiFixes JSON string from the backend. */
 export function parseFixes(raw: string | null): string[] {
   if (!raw) return [];
@@ -165,33 +186,33 @@ const BAND_META: Record<
     chipBd: 'rgba(245,158,11,0.32)',
   },
   Building: {
-    color: 'text-[#34D399]',
-    accent: '#10B981',
-    text: '#34D399',
+    color: 'text-[#6EF0AE]',
+    accent: '#3EE08F',
+    text: '#6EF0AE',
     bg: 'bg-[rgba(16,185,129,0.12)]',
     chipBg: 'rgba(16,185,129,0.12)',
     chipBd: 'rgba(16,185,129,0.32)',
   },
   Strong: {
-    color: 'text-[#A78BFA]',
-    accent: '#7C3AED',
-    text: '#A78BFA',
+    color: 'text-[#D4FF24]',
+    accent: '#D4FF24',
+    text: '#D4FF24',
     bg: 'bg-[rgba(124,58,237,0.12)]',
     chipBg: 'rgba(124,58,237,0.12)',
     chipBd: 'rgba(124,58,237,0.32)',
   },
   Ready: {
-    color: 'text-[#2DD4BF]',
-    accent: '#2DD4BF',
-    text: '#2DD4BF',
+    color: 'text-[#3EE08F]',
+    accent: '#3EE08F',
+    text: '#3EE08F',
     bg: 'bg-[rgba(45,212,191,0.12)]',
     chipBg: 'rgba(45,212,191,0.12)',
     chipBd: 'rgba(45,212,191,0.32)',
   },
   'Placement Ready': {
-    color: 'text-[#2DD4BF]',
-    accent: '#2DD4BF',
-    text: '#2DD4BF',
+    color: 'text-[#3EE08F]',
+    accent: '#3EE08F',
+    text: '#3EE08F',
     bg: 'bg-[rgba(45,212,191,0.12)]',
     chipBg: 'rgba(45,212,191,0.12)',
     chipBd: 'rgba(45,212,191,0.32)',
@@ -354,6 +375,20 @@ export interface AdminStatsResponse {
   revenueThisMonthInr: number;
   failedJobs: number;
   systemStatus: string;
+}
+
+export interface AdminAutomationItem {
+  jobName: string;
+  schedule: string;
+  lastRun: string | null;
+  lastStatus: string;
+  successRate7d: number;
+  itemsProcessed: number | null;
+  nextExpectedRun: string | null;
+  lastSuccess: string | null;
+  attempt: number | null;
+  nextRetry: string | null;
+  deadLetter: boolean;
 }
 
 export interface AdminFeedbackItem {

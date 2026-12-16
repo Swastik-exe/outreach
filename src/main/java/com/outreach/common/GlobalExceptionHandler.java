@@ -109,9 +109,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleAll(Exception ex) {
         log.error("Unhandled exception", ex);
         captureServerError(ex, HttpStatus.INTERNAL_SERVER_ERROR);
-        String message = activeProfile.contains("prod")
-                ? "Internal server error"
-                : ex.getMessage() != null ? ex.getMessage() : "Internal server error";
+        String message = activeProfile.contains("dev")
+                && ex.getMessage() != null
+                ? ex.getMessage()
+                : "Internal server error";
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error(message, ApiErrorCode.INTERNAL_ERROR));
     }

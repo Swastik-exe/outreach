@@ -25,13 +25,11 @@ public class RazorpayClient {
     private static final String BASE = "https://api.razorpay.com/v1";
 
     private final RazorpayConfig config;
-    private final PlanConfig planConfig;
     private final ObjectMapper mapper;
     private final HttpClient http;
 
-    public RazorpayClient(RazorpayConfig config, PlanConfig planConfig, ObjectMapper mapper) {
+    public RazorpayClient(RazorpayConfig config, ObjectMapper mapper) {
         this.config = config;
-        this.planConfig = planConfig;
         this.mapper = mapper;
         this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
     }

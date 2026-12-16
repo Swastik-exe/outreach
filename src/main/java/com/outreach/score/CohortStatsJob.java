@@ -1,6 +1,7 @@
 package com.outreach.score;
 
 import com.outreach.admin.ScheduledJobRunner;
+import com.outreach.admin.JobOutcomeAssertions;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
@@ -18,16 +19,17 @@ public class CohortStatsJob {
 
     private final CohortService cohortService;
     private final ScheduledJobRunner jobRunner;
+    private final JobOutcomeAssertions outcomeAssertions;
 
     @Scheduled(cron = "0 30 2 * * *", zone = "Asia/Kolkata")
     @SchedulerLock(name = "cohort_stats_recompute",
                    lockAtLeastFor = "PT5M",
                    lockAtMostFor = "PT55M")
     public void run() {
-        jobRunner.run("cohort_stats_recompute", () -> {
+        jobRunner.runWithAssertion("cohort_stats_recompute", () -> {
             log.info("[CohortStatsJob] Starting cohort stats recompute (02:30 IST)");
             int count = cohortService.recomputeAllCohorts();
             log.info("[CohortStatsJob] Complete — {} cohorts updated", count);
-        });
+        }, outcomeAssertions::assertOutcome);
     }
 }

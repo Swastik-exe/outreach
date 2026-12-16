@@ -47,7 +47,7 @@ export async function openRazorpayCheckout(checkout: RazorpayOpenOptions): Promi
     name: 'Outreach',
     description: 'Career platform subscription',
     prefill: { email: checkout.email, name: checkout.name ?? 'Outreach User' },
-    theme: { color: '#7C3AED' },
+    theme: { color: '#D4FF24' },
     handler: () => checkout.onSuccess(),
     modal: { ondismiss: () => checkout.onDismiss?.() },
   };

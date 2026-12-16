@@ -41,10 +41,25 @@ public class AiRouter {
     }
 
     public AiResponse analyze(AiRequest request) {
+        return analyze(request, true);
+    }
+
+    public AiResponse analyze(AiRequest request, boolean externalAiAllowed) {
+        if (!externalAiAllowed) {
+            log.debug("AI processing consent is absent; using rule-based engine for task={}",
+                    request.taskType());
+            return ruleBased.analyze(request);
+        }
+
+        AiRequest redactedRequest = new AiRequest(
+                PiiRedactor.redact(request.resumeText()),
+                request.targetRole(),
+                request.taskType());
+
         // --- Gemini ---
         if (gemini.isEnabled() && !budget.isExhausted("gemini")) {
             try {
-                AiResponse resp = geminiCb.executeSupplier(() -> gemini.analyze(request));
+                AiResponse resp = geminiCb.executeSupplier(() -> gemini.analyze(redactedRequest));
                 budget.consume("gemini", resp.inputTokens() + resp.outputTokens());
                 return resp;
             } catch (CallNotPermittedException e) {
@@ -62,7 +77,7 @@ public class AiRouter {
         // --- Groq ---
         if (groq.isEnabled() && !budget.isExhausted("groq")) {
             try {
-                AiResponse resp = groqCb.executeSupplier(() -> groq.analyze(request));
+                AiResponse resp = groqCb.executeSupplier(() -> groq.analyze(redactedRequest));
                 budget.consume("groq", resp.inputTokens() + resp.outputTokens());
                 return resp;
             } catch (CallNotPermittedException e) {
@@ -78,6 +93,32 @@ public class AiRouter {
 
         // --- Rule-based (never fails) ---
         log.debug("Using rule-based engine for task={}", request.taskType());
-        return ruleBased.analyze(request);
+        return ruleBased.analyze(redactedRequest);
+    }
+
+    @org.springframework.lang.Nullable
+    public AiTextResponse analyzeEmailText(String prompt, boolean externalAiAllowed) {
+        if (!externalAiAllowed) return null;
+        if (gemini.isEnabled() && !budget.isExhausted("gemini")) {
+            try {
+                String redacted = PiiRedactor.redact(prompt);
+                AiTextResponse response = gemini.analyzeText(redacted);
+                budget.consume("gemini", response.inputTokens() + response.outputTokens());
+                return response;
+            } catch (Exception e) {
+                log.warn("Gemini email parse failed: {}", e.getMessage());
+            }
+        }
+        if (groq.isEnabled() && !budget.isExhausted("groq")) {
+            try {
+                String redacted = PiiRedactor.redact(prompt);
+                AiTextResponse response = groq.analyzeText(redacted);
+                budget.consume("groq", response.inputTokens() + response.outputTokens());
+                return response;
+            } catch (Exception e) {
+                log.warn("Groq email parse failed: {}", e.getMessage());
+            }
+        }
+        return null;
     }
 }

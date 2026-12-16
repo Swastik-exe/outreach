@@ -68,7 +68,7 @@ function LoginForm() {
               <p className="mt-2">
                 <Link
                   href={`/verify-email?email=${encodeURIComponent(email)}`}
-                  className="text-primary-lt hover:text-[#C4B5FD] font-semibold"
+                  className="text-primary-lt hover:text-[#D4FF24] font-semibold"
                 >
                   Resend verification email →
                 </Link>
@@ -96,7 +96,7 @@ function LoginForm() {
             Password
             <Link
               href="/forgot-password"
-              className="ml-auto text-[12.5px] font-semibold text-primary-lt hover:text-[#C4B5FD] no-underline"
+              className="ml-auto text-[12.5px] font-semibold text-primary-lt hover:text-[#D4FF24] no-underline"
             >
               Forgot?
             </Link>

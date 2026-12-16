@@ -1,7 +1,7 @@
 'use client';
 
 import * as Sentry from '@sentry/nextjs';
-import type { ErrorEvent, EventHint } from '@sentry/nextjs';
+import type { ErrorEvent } from '@sentry/nextjs';
 
 const SENTRY_ENABLED = Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN?.trim());
 const EMAIL = /[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
@@ -26,7 +26,7 @@ function safeApiPath(path: string): string {
     .replace(NUMBER_SEGMENT, '/[id]');
 }
 
-export function scrubSentryEvent(event: ErrorEvent, _hint?: EventHint): ErrorEvent | null {
+export function scrubSentryEvent(event: ErrorEvent): ErrorEvent | null {
   event.user = undefined;
   event.breadcrumbs = undefined;
   event.extra = undefined;

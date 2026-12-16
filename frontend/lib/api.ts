@@ -2,10 +2,9 @@
 
 import type { ApiResponse, TokenResponse } from './types';
 import { captureApiFailure } from './monitoring';
+import { API_BASE_URL } from './config';
 
-const BASE_URL =
-  (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) ||
-  'http://localhost:8080/api/v1';
+const BASE_URL = API_BASE_URL;
 
 /** Bound hung requests (Render cold starts can take 10–30s). */
 const REQUEST_TIMEOUT_MS = 45_000;
@@ -22,7 +21,7 @@ export const tokenStore = {
 };
 
 // ── Refresh helper ────────────────────────────────────────────────────────────
-async function tryRefresh(): Promise<boolean> {
+export async function tryRefresh(): Promise<boolean> {
   if (_refreshing) return _refreshing;
 
   _refreshing = (async () => {
@@ -30,6 +29,9 @@ async function tryRefresh(): Promise<boolean> {
       const res = await fetch(`${BASE_URL}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
+        headers: {
+          'X-Requested-With': 'outreach',
+        },
       });
       if (res.status >= 500) {
         captureApiFailure('/auth/refresh', 'POST', 'server', res.status);
@@ -62,6 +64,7 @@ async function apiFetch<T>(
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    'X-Requested-With': 'outreach',
     ...(fetchOptions.headers as Record<string, string> | undefined),
   };
 
@@ -121,7 +124,9 @@ export async function apiUpload<T>(
   retried = false
 ): Promise<ApiResponse<T>> {
   const token = tokenStore.get();
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = {
+    'X-Requested-With': 'outreach',
+  };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   let res: Response;

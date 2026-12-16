@@ -7,7 +7,7 @@ package com.outreach.tracker.dto;
  * Re-POST with ?force=true to bypass the dedup check.
  */
 public record CreateApplicationResult(
-        ApplicationResponse application,
+        @org.springframework.lang.Nullable ApplicationResponse application,
         boolean possibleDuplicate,
-        ApplicationResponse existingMatch
+        @org.springframework.lang.Nullable ApplicationResponse existingMatch
 ) {}

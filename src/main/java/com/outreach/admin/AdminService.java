@@ -2,10 +2,10 @@ package com.outreach.admin;
 
 import com.outreach.admin.dto.AdminFeedbackItem;
 import com.outreach.admin.dto.AdminStatsResponse;
+import com.outreach.admin.dto.AdminAutomationItem;
 import com.outreach.ai.AiInteractionRepository;
 import com.outreach.billing.PaymentEventRepository;
 import com.outreach.billing.SubscriptionRepository;
-import com.outreach.admin.AuditEventService;
 import com.outreach.common.exception.NotFoundException;
 import com.outreach.feedback.Feedback;
 import com.outreach.feedback.FeedbackRepository;
@@ -25,6 +25,8 @@ import java.time.OffsetDateTime;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.UUID;
+import java.util.List;
+import java.util.ArrayList;
 
 @Service
 @RequiredArgsConstructor
@@ -41,6 +43,42 @@ public class AdminService {
     private final DataSource dataSource;
     private final RedisConnectionFactory redisConnectionFactory;
     private final AuditEventService auditEventService;
+    private final JobRunRepository jobRunRepository;
+    private final JobRegistry jobRegistry;
+
+    @Transactional(readOnly = true)
+    public List<AdminAutomationItem> getAutomation(UUID adminUserId) {
+        adminAuthService.requirePlatformAdmin(adminUserId);
+        OffsetDateTime cutoff = OffsetDateTime.now().minusDays(7);
+        List<AdminAutomationItem> items = new ArrayList<>();
+        for (var job : jobRegistry.all().values().stream()
+                .sorted(java.util.Comparator.comparing(JobRegistry.JobDefinition::getName))
+                .toList()) {
+            JobRun latest = jobRunRepository.findTopByJobNameOrderByStartedAtDesc(job.getName())
+                    .orElse(null);
+            JobRun lastSuccess = jobRunRepository
+                    .findTopByJobNameAndStatusOrderByStartedAtDesc(job.getName(), "SUCCESS")
+                    .orElse(null);
+            long total = jobRunRepository.countByJobNameAndStartedAtAfter(job.getName(), cutoff);
+            long success = jobRunRepository.countByJobNameAndStatusAndStartedAtAfter(
+                    job.getName(), "SUCCESS", cutoff);
+            double rate = total == 0 ? 100.0 : (success * 100.0 / total);
+            items.add(new AdminAutomationItem(
+                    job.getName(),
+                    job.getSchedule(),
+                    latest != null ? latest.getStartedAt() : null,
+                    latest != null ? latest.getStatus() : "NOT_RUN",
+                    rate,
+                    latest != null ? latest.getItemsProcessed() : null,
+                    lastSuccess != null
+                            ? lastSuccess.getStartedAt().plus(job.getInterval()) : null,
+                    lastSuccess != null ? lastSuccess.getStartedAt() : null,
+                    latest != null ? latest.getAttempt() : null,
+                    latest != null ? latest.getNextAttemptAt() : null,
+                    latest != null && "DEAD_LETTER".equals(latest.getStatus())));
+        }
+        return items;
+    }
 
     @Transactional(readOnly = true)
     public AdminStatsResponse getStats(UUID adminUserId) {

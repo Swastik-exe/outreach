@@ -32,7 +32,7 @@ function dueLabel(app: ApplicationResponse, showFollowUp?: boolean): string {
 
 function dueColor(showFollowUp?: boolean, status?: string): string {
   if (showFollowUp) return '#F59E0B';
-  if (status && ['offer_received', 'offer_accepted'].includes(status)) return '#34D399';
+  if (status && ['offer_received', 'offer_accepted'].includes(status)) return '#6EF0AE';
   if (
     status &&
     [
@@ -43,11 +43,11 @@ function dueColor(showFollowUp?: boolean, status?: string): string {
       'shortlisted',
     ].includes(status)
   ) {
-    return '#2DD4BF';
+    return '#3EE08F';
   }
   if (status && ['pending_oa', 'oa_submitted'].includes(status)) return '#F59E0B';
-  if (status && ['applied'].includes(status)) return '#A78BFA';
-  return '#64748B';
+  if (status && ['applied'].includes(status)) return '#D4FF24';
+  return '#7D8696';
 }
 
 export function ApplicationRow({ app, showFollowUp }: ApplicationRowProps) {

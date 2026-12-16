@@ -27,10 +27,10 @@ import { cn } from '@/lib/utils';
 
 function timelineDotColor(status: string): string {
   if (['rejected', 'ghosted', 'withdrawn', 'offer_declined'].includes(status)) {
-    return '#64748B';
+    return '#7D8696';
   }
   if (['offer_received', 'offer_accepted'].includes(status)) {
-    return '#10B981';
+    return '#3EE08F';
   }
   if (
     [
@@ -41,12 +41,12 @@ function timelineDotColor(status: string): string {
       'shortlisted',
     ].includes(status)
   ) {
-    return '#2DD4BF';
+    return '#3EE08F';
   }
   if (['pending_oa', 'oa_submitted'].includes(status)) {
     return '#F59E0B';
   }
-  return '#8B5CF6';
+  return '#C4F01F';
 }
 
 export default function ApplicationDetailPage() {
@@ -180,6 +180,24 @@ export default function ApplicationDetailPage() {
     if (res.success) setOutcomeDone(true);
   }
 
+  async function handleMarkFollowedUp() {
+    const res = await api.post<ApplicationResponse>(
+      `/applications/${id}/followed-up`,
+      {},
+    );
+    if (res.success && res.data) {
+      setApp((prev) => ({ ...res.data!, timeline: prev?.timeline ?? res.data!.timeline }));
+    }
+  }
+
+  function openGmailDraft() {
+    if (!app) return;
+    const subject = `Follow-up: ${app.role} at ${app.company}`;
+    const body = `Hi${app.recruiterName ? ` ${app.recruiterName}` : ''},\n\nI wanted to follow up on my application for ${app.role} at ${app.company}. I remain interested and would appreciate any update on the hiring process.\n\nThank you`;
+    const url = `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(app.recruiterEmail ?? '')}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
   if (loading) {
     return <ApplicationListSkeleton count={3} />;
   }
@@ -235,7 +253,7 @@ export default function ApplicationDetailPage() {
       {app.nextActionDue && (
         <section
           aria-label="Follow-up"
-          className="flex flex-wrap items-center gap-3.5 rounded-[14px] border border-primary-lt/35 bg-[linear-gradient(0deg,rgba(124,58,237,0.08),rgba(124,58,237,0.08)),#111827] px-[18px] py-4"
+          className="flex flex-wrap items-center gap-3.5 rounded-[14px] border border-primary-lt/35 bg-[linear-gradient(0deg,rgba(124,58,237,0.08),rgba(124,58,237,0.08)),#0A0D14] px-[18px] py-4"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/20">
             <svg
@@ -243,7 +261,7 @@ export default function ApplicationDetailPage() {
               height="17"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#A78BFA"
+              stroke="#D4FF24"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -259,6 +277,22 @@ export default function ApplicationDetailPage() {
             <div className="text-[13px] text-muted">
               Due {fmtDate(app.nextActionDue)}
             </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={openGmailDraft}
+              className="h-10 px-3.5 rounded-[10px] border border-border bg-surface text-text text-[12.5px] font-semibold hover:border-hover-border"
+            >
+              Open in Gmail
+            </button>
+            <button
+              type="button"
+              onClick={handleMarkFollowedUp}
+              className="h-10 px-3.5 rounded-[10px] bg-primary text-bg text-[12.5px] font-semibold hover:bg-primary-hover"
+            >
+              Mark as followed up
+            </button>
           </div>
         </section>
       )}
@@ -618,7 +652,7 @@ const inputCls = cn(
 
 const btnPrimary = cn(
   'inline-flex h-10 items-center justify-center rounded-[10px] px-4',
-  'text-[13.5px] font-semibold text-white bg-primary transition-colors',
+  'text-[13.5px] font-semibold text-bg bg-primary transition-colors',
   'hover:bg-primary-hover disabled:opacity-50',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
 );

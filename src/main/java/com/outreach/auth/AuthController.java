@@ -2,6 +2,8 @@ package com.outreach.auth;
 
 import com.outreach.auth.dto.*;
 import com.outreach.common.ApiResponse;
+import com.outreach.common.ApiErrorCode;
+import com.outreach.common.ClientIpResolver;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,12 +23,18 @@ import java.util.Arrays;
 public class AuthController {
 
     private final AuthService authService;
+    private final TurnstileVerifier turnstileVerifier;
+    private final ClientIpResolver clientIpResolver;
 
     @Value("${app.frontend-url:http://localhost:3000}")
     private String frontendUrl;
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<Void>> register(@Valid @RequestBody RegisterRequest req) {
+        if (!turnstileVerifier.verify(req.getTurnstileToken())) {
+            return ResponseEntity.badRequest().body(
+                    ApiResponse.error("Bot verification failed", ApiErrorCode.VALIDATION_ERROR));
+        }
         authService.register(req);
         return ResponseEntity.ok(ApiResponse.ok(null));
     }
@@ -73,6 +81,10 @@ public class AuthController {
 
     @PostMapping("/resend-verification")
     public ResponseEntity<ApiResponse<Void>> resendVerification(@Valid @RequestBody ResendVerificationRequest req) {
+        if (!turnstileVerifier.verify(req.getTurnstileToken())) {
+            return ResponseEntity.badRequest().body(
+                    ApiResponse.error("Bot verification failed", ApiErrorCode.VALIDATION_ERROR));
+        }
         authService.resendVerification(req.getEmail());
         // Always return the same message — never reveal email existence
         return ResponseEntity.ok(ApiResponse.ok(null));
@@ -92,6 +104,10 @@ public class AuthController {
     public ResponseEntity<ApiResponse<TokenResponse>> refresh(
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
+        if (!hasAntiCsrfHeader(httpRequest)) {
+            return ResponseEntity.badRequest().body(
+                    ApiResponse.error("Missing required request header", ApiErrorCode.VALIDATION_ERROR));
+        }
         String rawToken = extractRefreshCookie(httpRequest);
         TokenResponse tokens = authService.refresh(rawToken, httpResponse);
         return ResponseEntity.ok(ApiResponse.ok(tokens));
@@ -101,6 +117,10 @@ public class AuthController {
     public ResponseEntity<ApiResponse<Void>> logout(
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
+        if (!hasAntiCsrfHeader(httpRequest)) {
+            return ResponseEntity.badRequest().body(
+                    ApiResponse.error("Missing required request header", ApiErrorCode.VALIDATION_ERROR));
+        }
         String rawToken = extractRefreshCookie(httpRequest);
         authService.logout(rawToken, httpResponse);
         return ResponseEntity.ok(ApiResponse.ok(null));
@@ -108,6 +128,10 @@ public class AuthController {
 
     @PostMapping("/forgot-password")
     public ResponseEntity<ApiResponse<Void>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest req) {
+        if (!turnstileVerifier.verify(req.getTurnstileToken())) {
+            return ResponseEntity.badRequest().body(
+                    ApiResponse.error("Bot verification failed", ApiErrorCode.VALIDATION_ERROR));
+        }
         authService.forgotPassword(req.getEmail());
         // Never reveal whether email is registered
         return ResponseEntity.ok(ApiResponse.ok(null));
@@ -121,6 +145,11 @@ public class AuthController {
 
     // ── helpers ──────────────────────────────────────────────────────────────
 
+    static boolean hasAntiCsrfHeader(HttpServletRequest request) {
+        return "outreach".equals(request.getHeader("X-Requested-With"));
+    }
+
+    @org.springframework.lang.Nullable
     private String extractRefreshCookie(HttpServletRequest request) {
         if (request.getCookies() == null) return null;
         return Arrays.stream(request.getCookies())
@@ -131,7 +160,6 @@ public class AuthController {
     }
 
     private String getClientIp(HttpServletRequest request) {
-        // Trusted client IP via server.forward-headers-strategy=framework.
-        return request.getRemoteAddr();
+        return clientIpResolver.resolve(request);
     }
 }

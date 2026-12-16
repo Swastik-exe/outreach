@@ -15,10 +15,12 @@ public class ApplicationTimeline {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @org.springframework.lang.Nullable
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "application_id")
+    @org.springframework.lang.Nullable
     private Application application;
 
     @Enumerated(EnumType.STRING)
@@ -27,12 +29,15 @@ public class ApplicationTimeline {
     private AppStatus status;
 
     @Column(name = "notes", columnDefinition = "text")
+    @org.springframework.lang.Nullable
     private String notes;
 
     @Column(name = "occurred_at")
+    @org.springframework.lang.Nullable
     private OffsetDateTime occurredAt;
 
     /** user | system */
     @Column(name = "created_by", length = 20)
+    @org.springframework.lang.Nullable
     private String createdBy;
 }

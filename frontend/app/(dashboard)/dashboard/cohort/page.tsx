@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, tokenStore } from '@/lib/api';
+import { API_BASE_URL } from '@/lib/config';
 import { pageContent } from '@/lib/page';
 import type {
   CareerScoreResponse,
@@ -12,6 +13,7 @@ import type {
 } from '@/lib/types';
 import { bandDisplayName, getBandMeta } from '@/lib/types';
 import { VortexLoader } from '@/components/VortexLoader';
+import { Logo } from '@/components/Logo';
 
 const ROLE_LABELS: Record<string, string> = {
   software_engineer: 'software engineering',
@@ -88,11 +90,8 @@ export default function CohortPage() {
   const bandMeta = score ? getBandMeta(score.band) : null;
 
   const fetchShareCard = async (): Promise<Blob | null> => {
-    const base =
-      (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) ||
-      'http://localhost:8080/api/v1';
     const token = tokenStore.get();
-    const res = await fetch(`${base}/career-score/share-card?variant=progress`, {
+    const res = await fetch(`${API_BASE_URL}/career-score/share-card?variant=progress`, {
       credentials: 'include',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
@@ -147,7 +146,7 @@ export default function CohortPage() {
           </p>
           <Link
             href="/dashboard"
-            className="inline-flex mt-4 text-[13px] font-semibold text-primary-lt no-underline hover:text-[#C4B5FD]"
+            className="inline-flex mt-4 text-[13px] font-semibold text-primary-lt no-underline hover:text-[#D4FF24]"
           >
             Back to dashboard →
           </Link>
@@ -204,7 +203,7 @@ export default function CohortPage() {
               style={{
                 background: 'rgba(16,185,129,0.10)',
                 borderColor: 'rgba(16,185,129,0.28)',
-                color: '#34D399',
+                color: '#6EF0AE',
               }}
             >
               Top {100 - percentile}% of cohort
@@ -231,7 +230,7 @@ export default function CohortPage() {
               className="absolute left-0 top-[11px] h-1 rounded-sm"
               style={{
                 width: `${positionPct}%`,
-                background: 'linear-gradient(90deg, #22304A, #7C3AED)',
+                background: 'linear-gradient(90deg, rgba(255,255,255,.08), #D4FF24)',
               }}
             />
             <div
@@ -240,7 +239,7 @@ export default function CohortPage() {
             >
               <span
                 className="w-3.5 h-3.5 rounded-full bg-primary-lt border-[3px] border-bg"
-                style={{ boxShadow: '0 0 0 1.5px #A78BFA' }}
+                style={{ boxShadow: '0 0 0 1.5px #D4FF24' }}
               />
             </div>
           </div>
@@ -259,7 +258,7 @@ export default function CohortPage() {
             height="14"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#64748B"
+            stroke="#7D8696"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -291,13 +290,12 @@ export default function CohortPage() {
           <div
             className="rounded-2xl p-[22px] border border-hover-border"
             style={{
-              background: 'linear-gradient(145deg, #0B1220, #131A2E 55%, #1A1330)',
+              background: 'linear-gradient(145deg, #06080D, #131A2E 55%, #1A1330)',
               boxShadow: '0 16px 40px rgba(0,0,0,0.4)',
             }}
           >
             <div className="flex items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/logo-purple.svg" alt="" width={20} height={20} />
+              <Logo size={20} className="text-primary" />
               <span className="font-space font-semibold text-[13.5px] text-text">Outreach</span>
               <span className="ml-auto text-[11px] text-dim">This week</span>
             </div>
@@ -312,7 +310,7 @@ export default function CohortPage() {
                   style={{
                     background: bandMeta?.chipBg,
                     borderColor: bandMeta?.chipBd,
-                    color: '#C4B5FD',
+                    color: '#D4FF24',
                   }}
                 >
                   {bandDisplayName(score.band)} band
@@ -324,7 +322,7 @@ export default function CohortPage() {
                   style={{
                     background: 'rgba(45,212,191,0.1)',
                     borderColor: 'rgba(45,212,191,0.3)',
-                    color: '#2DD4BF',
+                    color: '#3EE08F',
                   }}
                 >
                   {cohort.band}
@@ -339,7 +337,7 @@ export default function CohortPage() {
             <button
               type="button"
               onClick={handleCopyCard}
-              className="flex-1 h-[42px] rounded-[10px] border-none bg-primary text-white text-[13.5px] font-semibold cursor-pointer hover:bg-primary-hover transition-colors duration-150"
+              className="flex-1 h-[42px] rounded-[10px] border-none bg-primary text-bg text-[13.5px] font-semibold cursor-pointer hover:bg-primary-hover transition-colors duration-150"
             >
               {copied ? 'Copied ✓' : 'Copy as image'}
             </button>

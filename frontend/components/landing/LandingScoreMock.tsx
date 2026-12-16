@@ -1,3 +1,5 @@
+import { Logo } from '@/components/Logo';
+
 /** Static hero score card — matches design-reference/Landing.dc.html (no ring-draw animation). */
 export function LandingScoreMock() {
   return (
@@ -6,8 +8,7 @@ export function LandingScoreMock() {
       className="w-full max-w-[400px] bg-card border border-border rounded-[18px] p-[26px] shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
     >
       <div className="flex items-center gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/logo-purple.svg" alt="" width={18} height={18} />
+        <Logo size={18} className="text-primary" />
         <span className="text-[11px] font-semibold tracking-[0.09em] uppercase text-dim">
           Career Health Score
         </span>
@@ -21,7 +22,7 @@ export function LandingScoreMock() {
               cy="70"
               r="60"
               fill="none"
-              stroke="#22304A"
+              stroke="rgba(255,255,255,.08)"
               strokeWidth="10"
               opacity="0.55"
             />
@@ -30,7 +31,7 @@ export function LandingScoreMock() {
               cy="70"
               r="60"
               fill="none"
-              stroke="#7C3AED"
+              stroke="#D4FF24"
               strokeWidth="10"
               strokeLinecap="round"
               strokeDasharray="230.7 377"
@@ -78,7 +79,7 @@ export function LandingScoreMock() {
             height="13"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#A78BFA"
+            stroke="#D4FF24"
             strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"

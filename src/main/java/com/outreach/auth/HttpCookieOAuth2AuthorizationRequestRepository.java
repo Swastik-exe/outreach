@@ -7,8 +7,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.client.web.AuthorizationRequestRepository;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 import org.springframework.stereotype.Component;
+import org.springframework.core.serializer.DefaultDeserializer;
 import org.springframework.util.SerializationUtils;
 
+import java.io.ByteArrayInputStream;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Optional;
@@ -26,16 +28,21 @@ public class HttpCookieOAuth2AuthorizationRequestRepository
     private static final int COOKIE_MAX_AGE = 180; // 3 minutes
 
     @Override
-    public OAuth2AuthorizationRequest loadAuthorizationRequest(HttpServletRequest request) {
+    @org.springframework.lang.Nullable
+    public OAuth2AuthorizationRequest loadAuthorizationRequest(
+            @org.springframework.lang.Nullable HttpServletRequest request) {
+        request = java.util.Objects.requireNonNull(request, "request");
         return getCookie(request, COOKIE_NAME)
                 .map(c -> deserialize(c.getValue()))
                 .orElse(null);
     }
 
     @Override
-    public void saveAuthorizationRequest(OAuth2AuthorizationRequest authReq,
-                                         HttpServletRequest request,
-                                         HttpServletResponse response) {
+    public void saveAuthorizationRequest(@org.springframework.lang.Nullable OAuth2AuthorizationRequest authReq,
+                                         @org.springframework.lang.Nullable HttpServletRequest request,
+                                         @org.springframework.lang.Nullable HttpServletResponse response) {
+        request = java.util.Objects.requireNonNull(request, "request");
+        response = java.util.Objects.requireNonNull(response, "response");
         if (authReq == null) {
             deleteCookie(request, response, COOKIE_NAME);
             return;
@@ -48,8 +55,12 @@ public class HttpCookieOAuth2AuthorizationRequestRepository
     }
 
     @Override
-    public OAuth2AuthorizationRequest removeAuthorizationRequest(HttpServletRequest request,
-                                                                  HttpServletResponse response) {
+    @org.springframework.lang.Nullable
+    public OAuth2AuthorizationRequest removeAuthorizationRequest(
+            @org.springframework.lang.Nullable HttpServletRequest request,
+            @org.springframework.lang.Nullable HttpServletResponse response) {
+        request = java.util.Objects.requireNonNull(request, "request");
+        response = java.util.Objects.requireNonNull(response, "response");
         OAuth2AuthorizationRequest req = loadAuthorizationRequest(request);
         deleteCookie(request, response, COOKIE_NAME);
         return req;
@@ -59,10 +70,11 @@ public class HttpCookieOAuth2AuthorizationRequestRepository
         return Base64.getUrlEncoder().encodeToString(SerializationUtils.serialize(obj));
     }
 
-    @SuppressWarnings("unchecked")
+    @org.springframework.lang.Nullable
     private OAuth2AuthorizationRequest deserialize(String value) {
         try {
-            Object obj = SerializationUtils.deserialize(Base64.getUrlDecoder().decode(value));
+            byte[] serialized = Base64.getUrlDecoder().decode(value);
+            Object obj = new DefaultDeserializer().deserialize(new ByteArrayInputStream(serialized));
             return (OAuth2AuthorizationRequest) obj;
         } catch (Exception e) {
             log.debug("OAuth2 cookie deserialization failed", e);

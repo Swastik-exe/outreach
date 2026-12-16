@@ -21,7 +21,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Reads the Bearer token from Authorization header, validates it, and sets
@@ -38,6 +40,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
+    private final Map<UUID, Long> suspendedUsers = new ConcurrentHashMap<>();
+    private static final long SUSPENSION_CACHE_MS = 60_000L;
 
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request,
@@ -50,8 +54,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             String token = header.substring(7);
             UUID userId = jwtService.extractUserId(token);
             if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                User user = userRepository.findById(userId).orElse(null);
-                if (user != null && Boolean.TRUE.equals(user.getIsSuspended())) {
+                Long suspendedUntil = suspendedUsers.get(userId);
+                if (suspendedUntil != null && suspendedUntil > System.currentTimeMillis()) {
+                    writeForbidden(response);
+                    return;
+                }
+                suspendedUsers.remove(userId);
+
+                java.util.Optional<User> user = userRepository.findById(userId);
+                if (user.isEmpty()) {
+                    writeUnauthorized(response);
+                    return;
+                }
+                if (Boolean.TRUE.equals(user.get().getIsSuspended())) {
+                    suspendedUsers.put(userId, System.currentTimeMillis() + SUSPENSION_CACHE_MS);
                     writeForbidden(response);
                     return;
                 }
@@ -60,12 +76,22 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         new UsernamePasswordAuthenticationToken(userId.toString(), null, List.of());
                 SecurityContextHolder.getContext().setAuthentication(auth);
             }
+
         }
         try {
             chain.doFilter(request, response);
         } finally {
             MDC.remove(MDC_USER_ID);
         }
+    }
+
+    private void writeUnauthorized(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setHeader(RequestCorrelationFilter.HEADER,
+                MDC.get(RequestCorrelationFilter.MDC_KEY));
+        response.getWriter().write(objectMapper.writeValueAsString(
+                ApiResponse.error("Invalid account.", ApiErrorCode.UNAUTHORIZED)));
     }
 
     private void writeForbidden(HttpServletResponse response) throws IOException {

@@ -2,23 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { isPlatformAdmin } from '@/lib/jwt';
 import { tokenStore } from '@/lib/api';
-import type { AdminFeedbackItem, AdminStatsResponse, SpringPage } from '@/lib/types';
+import type { AdminAutomationItem, AdminFeedbackItem, AdminStatsResponse, SpringPage } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { VortexLoader } from '@/components/VortexLoader';
+import { Logo } from '@/components/Logo';
 
 type FeedbackTab = 'All' | 'Bug' | 'Idea' | 'Praise';
 
 function kindStyle(type: string): { label: string; color: string } {
   const t = type.toLowerCase();
   if (t === 'bug') return { label: 'Bug', color: '#FB7185' };
-  if (t === 'feature' || t === 'idea') return { label: 'Idea', color: '#2DD4BF' };
-  if (t === 'praise') return { label: 'Praise', color: '#34D399' };
-  return { label: type, color: '#A5B4C3' };
+  if (t === 'feature' || t === 'idea') return { label: 'Idea', color: '#3EE08F' };
+  if (t === 'praise') return { label: 'Praise', color: '#6EF0AE' };
+  return { label: type, color: '#B8C0CC' };
 }
 
 function rgba(hex: string, a: number) {
@@ -35,6 +35,7 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [tab, setTab] = useState<FeedbackTab>('All');
+  const [automation, setAutomation] = useState<AdminAutomationItem[]>([]);
 
   useEffect(() => {
     const token = tokenStore.get();
@@ -53,6 +54,11 @@ export default function AdminPage() {
         return;
       }
       setStats(statsRes.data ?? null);
+
+      const automationRes = await api.get<AdminAutomationItem[]>('/admin/automation');
+      if (automationRes.success && automationRes.data) {
+        setAutomation(automationRes.data);
+      }
 
       const fbRes = await api.get<SpringPage<AdminFeedbackItem>>('/admin/feedback?page=0&size=50');
       if (fbRes.success && fbRes.data?.content) {
@@ -80,7 +86,7 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => router.push('/dashboard')}
-          className="min-h-[44px] px-4 rounded-[10px] bg-primary text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary"
+          className="min-h-[44px] px-4 rounded-[10px] bg-primary text-bg hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary"
         >
           Back to dashboard
         </button>
@@ -121,7 +127,7 @@ export default function AdminPage() {
       {/* Admin header bar */}
       <div className="-mx-[clamp(16px,4vw,36px)] px-[clamp(16px,4vw,36px)] border-b border-border bg-surface">
         <div className="flex items-center gap-3 h-14">
-          <Image src="/assets/logo-purple.svg" alt="" width={22} height={22} />
+          <Logo size={22} className="text-primary" />
           <span className="font-space font-semibold text-[15.5px]">Outreach admin</span>
           <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber/12 border border-amber/30 text-[11px] font-semibold text-amber">
             internal
@@ -159,6 +165,69 @@ export default function AdminPage() {
         ))}
       </div>
 
+      <section aria-label="Automation" className="bg-card border border-border rounded-[14px] px-5 py-[18px]">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="font-space font-semibold text-[15px] m-0">Automation</h2>
+          <span className="text-[12.5px] text-dim">Scheduled process health</span>
+        </div>
+        {automation.length === 0 ? (
+          <p className="text-dim text-sm mt-4">No automation runs recorded yet.</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="text-[11.5px] uppercase tracking-wider text-dim">
+                  <th className="py-2 pr-3 font-semibold">Job</th>
+                  <th className="py-2 pr-3 font-semibold">Schedule</th>
+                  <th className="py-2 pr-3 font-semibold">Last status</th>
+                  <th className="py-2 pr-3 font-semibold">7-day success</th>
+                  <th className="py-2 pr-3 font-semibold">Last success</th>
+                  <th className="py-2 pr-3 font-semibold">Attempt</th>
+                  <th className="py-2 pr-3 font-semibold">Next retry</th>
+                  <th className="py-2 font-semibold">Items</th>
+                </tr>
+              </thead>
+              <tbody>
+                {automation.map((job) => (
+                  <tr key={job.jobName} className="border-t border-inner text-[13px]">
+                    <td className="py-2.5 pr-3 font-mono text-muted">{job.jobName}</td>
+                    <td className="py-2.5 pr-3 text-muted">{job.schedule}</td>
+                    <td className={cn(
+                      'py-2.5 pr-3 font-semibold',
+                      job.lastStatus === 'SUCCESS' ? 'text-success-lt'
+                        : job.lastStatus === 'FAILED' ? 'text-error'
+                        : 'text-amber',
+                    )}>
+                      <span>{job.lastStatus}</span>
+                      {job.deadLetter && (
+                        <span className="ml-2 inline-flex rounded-full border border-error/40 bg-error/10 px-2 py-0.5 text-[10px]">
+                          DEAD_LETTER
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-2.5 pr-3 text-text tabular-nums">
+                      {job.successRate7d.toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 pr-3 text-muted">
+                      {job.lastSuccess ? new Date(job.lastSuccess).toLocaleString() : '—'}
+                    </td>
+                    <td className="py-2.5 pr-3 text-text tabular-nums">
+                      {job.attempt ?? '—'}
+                    </td>
+                    <td className="py-2.5 pr-3 text-muted">
+                      {job.nextRetry ? new Date(job.nextRetry).toLocaleString() : '—'}
+                    </td>
+                    <td className="py-2.5 text-text tabular-nums">
+                      {job.itemsProcessed ?? '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       <section aria-label="Feedback inbox" className="bg-card border border-border rounded-[14px] px-5 py-[18px]">
         <div className="flex items-baseline gap-2.5 flex-wrap">
           <h2 className="font-space font-semibold text-[15px] m-0">Feedback inbox</h2>
@@ -179,7 +248,7 @@ export default function AdminPage() {
                 onClick={() => setTab(label)}
                 className={cn(
                   'h-[30px] px-3 rounded-[7px] border-none text-[12.5px] font-semibold cursor-pointer transition-colors',
-                  tab === label ? 'bg-primary text-white' : 'bg-transparent text-muted hover:text-text',
+                  tab === label ? 'bg-primary text-bg' : 'bg-transparent text-muted hover:text-text',
                 )}
               >
                 {label}
@@ -243,7 +312,7 @@ export default function AdminPage() {
         <section aria-label="System health" className="bg-card border border-border rounded-[14px] px-5 py-[18px]">
           <h2 className="font-space font-semibold text-[15px] m-0 mb-1">System health</h2>
           {[
-            { n: 'Score pipeline', v: stats?.systemStatus ?? '—', c: '#10B981', bt: false },
+            { n: 'Score pipeline', v: stats?.systemStatus ?? '—', c: '#3EE08F', bt: false },
             { n: 'Scheduled job failures (counter)', v: stats?.failedJobs != null ? String(stats.failedJobs) : '—', c: '#F59E0B', bt: true },
           ].map(({ n, v, c, bt }) => (
             <div key={n} className={cn('flex gap-3 items-center py-2.5', bt && 'border-t border-inner')}>

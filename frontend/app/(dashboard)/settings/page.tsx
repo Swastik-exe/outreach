@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/context/auth';
-import type { ForwardingAddressResponse } from '@/lib/types';
+import type { AiConsentResponse, ForwardingAddressResponse, InboxAutopilotResponse } from '@/lib/types';
 import { ApplicationSkeleton } from '@/components/tracker/ApplicationSkeleton';
 import { ErrorState } from '@/components/tracker/TrackerStates';
 import { cn } from '@/lib/utils';
@@ -20,23 +20,72 @@ export default function SettingsPage() {
   const [deleting, setDeleting] = useState(false);
   const [toast, setToast] = useState('');
   const [toastTone, setToastTone] = useState<'ok' | 'info'>('ok');
+  const [aiConsent, setAiConsent] = useState<AiConsentResponse | null>(null);
+  const [consentBusy, setConsentBusy] = useState(false);
+  const [autopilot, setAutopilot] = useState(false);
+  const [autopilotBusy, setAutopilotBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const res = await api.get<ForwardingAddressResponse>('/settings/forwarding');
-    if (!res.success || !res.data) {
-      setError(res.error ?? 'Could not load your forwarding address.');
+    const [forwardingResult, consentResult, autopilotResult] = await Promise.all([
+      api.get<ForwardingAddressResponse>('/settings/forwarding'),
+      api.get<AiConsentResponse>('/account/ai-consent'),
+      api.get<InboxAutopilotResponse>('/account/inbox-autopilot'),
+    ]);
+    if (!forwardingResult.success || !forwardingResult.data) {
+      setError(forwardingResult.error ?? 'Could not load your forwarding address.');
       setLoading(false);
-      return;
+    } else {
+      setAddress(forwardingResult.data);
+      setLoading(false);
     }
-    setAddress(res.data);
-    setLoading(false);
+    if (consentResult.success && consentResult.data) {
+      setAiConsent(consentResult.data);
+    }
+    if (autopilotResult.success && autopilotResult.data) {
+      setAutopilot(autopilotResult.data.enabled);
+    }
   }, []);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  async function updateAiConsent(consent: boolean) {
+    setConsentBusy(true);
+    const res = await api.put<AiConsentResponse>('/account/ai-consent', { consent });
+    if (res.success && res.data) {
+      setAiConsent(res.data);
+      setToastTone('ok');
+      setToast(consent ? 'External AI consent enabled' : 'External AI consent withdrawn');
+      setTimeout(() => setToast(''), 2600);
+    } else {
+      setToastTone('info');
+      setToast(res.error ?? 'Could not update AI consent.');
+      setTimeout(() => setToast(''), 2800);
+    }
+    setConsentBusy(false);
+  }
+
+  async function updateInboxAutopilot(enabled: boolean) {
+    setAutopilotBusy(true);
+    const res = await api.put<InboxAutopilotResponse>(
+      '/account/inbox-autopilot',
+      { enabled },
+    );
+    if (res.success && res.data) {
+      setAutopilot(res.data.enabled);
+      setToastTone('ok');
+      setToast(enabled ? 'Inbox autopilot enabled' : 'Inbox autopilot disabled');
+      setTimeout(() => setToast(''), 2600);
+    } else {
+      setToastTone('info');
+      setToast(res.error ?? 'Could not update inbox autopilot.');
+      setTimeout(() => setToast(''), 2800);
+    }
+    setAutopilotBusy(false);
+  }
 
   async function copyAddress() {
     if (!address?.address) return;
@@ -150,6 +199,53 @@ export default function SettingsPage() {
         )}
       </section>
 
+      <section aria-label="AI resume analysis consent" className="bg-card border border-border rounded-2xl px-[22px] py-5">
+        <h2 className="font-space font-semibold text-[15px] m-0 mb-1.5">AI resume analysis</h2>
+        <p className="text-[13.5px] text-muted text-pretty max-w-[70ch]">
+          External analysis sends redacted resume text to Google Gemini or Groq.
+          Personal details are replaced first. Without consent, Outreach uses the local rule-based analyzer.
+          You can withdraw consent at any time.
+        </p>
+        <div className="mt-3.5 flex items-center justify-between gap-3 flex-wrap">
+          <span className="text-sm font-semibold text-text">
+            {aiConsent?.consented ? 'External AI enabled' : 'Basic analysis only'}
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(aiConsent?.consented)}
+            disabled={consentBusy || !aiConsent}
+            onClick={() => updateAiConsent(!aiConsent?.consented)}
+            className="min-h-11 px-4 rounded-[10px] border border-border bg-surface text-text text-[13px] font-semibold hover:border-primary/50 disabled:opacity-60"
+          >
+            {consentBusy ? 'Saving…' : aiConsent?.consented ? 'Withdraw consent' : 'Allow external AI'}
+          </button>
+        </div>
+      </section>
+
+      <section aria-label="Inbox autopilot" className="bg-card border border-border rounded-2xl px-[22px] py-5">
+        <h2 className="font-space font-semibold text-[15px] m-0 mb-1.5">Inbox autopilot</h2>
+        <p className="text-[13.5px] text-muted text-pretty max-w-[70ch]">
+          When enabled, high-confidence forwarded application emails can create or update your own
+          tracker entries. Outreach never sends email to employers or recruiters.
+        </p>
+        <div className="mt-3.5 flex items-center justify-between gap-3 flex-wrap">
+          <span className="text-sm font-semibold text-text">
+            {autopilot ? 'Autopilot enabled' : 'Autopilot off'}
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autopilot}
+            disabled={autopilotBusy}
+            onClick={() => updateInboxAutopilot(!autopilot)}
+            className="min-h-11 px-4 rounded-[10px] border border-border bg-surface text-text text-[13px] font-semibold hover:border-primary/50 disabled:opacity-60"
+          >
+            {autopilotBusy ? 'Saving…' : autopilot ? 'Turn off' : 'Turn on'}
+          </button>
+        </div>
+      </section>
+
       <section aria-label="Privacy and data" className="bg-card border border-border rounded-2xl px-[22px] py-5">
         <h2 className="font-space font-semibold text-[15px] m-0 mb-1.5">Privacy &amp; data</h2>
         <div className="flex gap-3.5 items-center py-3 flex-wrap">
@@ -193,11 +289,11 @@ export default function SettingsPage() {
           className="fixed left-1/2 -translate-x-1/2 bottom-[calc(20px+env(safe-area-inset-bottom))] z-[70] flex items-center gap-2 bg-card border border-border rounded-xl px-4 py-2.5 text-[13.5px] font-medium text-text"
         >
           {toastTone === 'ok' ? (
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3EE08F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4.5 12.5l5 5L19.5 7" />
             </svg>
           ) : (
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D4FF24" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 8v5 M12 16.5v.01 M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
             </svg>
           )}
@@ -210,6 +306,6 @@ export default function SettingsPage() {
 
 const btnPrimary = cn(
   'inline-flex items-center justify-center h-12 px-[18px] rounded-[11px] text-[13.5px] font-semibold shrink-0',
-  'bg-primary text-white hover:bg-primary-hover transition-colors',
+  'bg-primary text-bg hover:bg-primary-hover transition-colors',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
 );

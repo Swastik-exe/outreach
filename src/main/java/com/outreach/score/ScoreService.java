@@ -25,8 +25,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -63,6 +65,7 @@ public class ScoreService {
     private final ObjectMapper objectMapper;
     private final StringRedisTemplate redis;
     private final PlatformTransactionManager txManager;
+    private final Clock clock;
 
     // ── PUBLIC API ───────────────────────────────────────────────────────────
 
@@ -96,12 +99,12 @@ public class ScoreService {
             // Redis down — cache miss is fine
         }
         TransactionTemplate tx = new TransactionTemplate(txManager);
-        tx.execute(status -> {
+        tx.executeWithoutResult(status -> {
             scoreRepository.findByUserId(userId).ifPresent(score -> {
                 score.setIsStale(true);
+                score.setStaleAt(OffsetDateTime.now(clock));
                 scoreRepository.save(score);
             });
-            return null;
         });
     }
 
@@ -136,7 +139,7 @@ public class ScoreService {
     }
 
     public void snapshotHistory() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock.withZone(ZoneId.of("Asia/Kolkata")));
         List<Object[]> rows = scoreRepository.findAllUserScoresForSnapshot();
         log.info("Snapshotting history for {} users", rows.size());
         for (Object[] row : rows) {
@@ -221,7 +224,8 @@ public class ScoreService {
         score.setNextAction(nextAction);
         score.setBand(ScoreComponents.toBand(overall));
         score.setIsStale(false);
-        score.setLastComputedAt(OffsetDateTime.now());
+        score.setStaleAt(null);
+        score.setLastComputedAt(OffsetDateTime.now(clock));
 
         CareerHealthScore saved = scoreRepository.save(score);
         try {

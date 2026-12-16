@@ -14,7 +14,13 @@ target/
 *.rar
 
 # Environment — NEVER commit real secrets
-.env
+.env*
+!.env.example
+*.finalpass*
+local-preview.properties
+/.github/modernize/
+SHIP-REPORT.md
+PR-DESCRIPTION*.md
 
 # Local file storage (dev-only fallback for uploaded resumes — runtime data, not source)
 # Leading slash matters: anchors to repo root only, so it does NOT match
@@ -29,7 +35,15 @@ target/
 .project
 .settings/
 *.eclipse
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+target-cli/
+.logs/
+INSPECTION-*.md
+OUTREACH-*.md
 *.code-workspace
 
 # OS
@@ -50,6 +64,7 @@ spring.log
 
 # Design kit export (local visual source of truth — not shipped)
 /design-reference/
+.cursor/
 
 # JVM crash logs
 hs_err_pid*

@@ -4,6 +4,7 @@ import com.outreach.auth.dto.TokenResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import com.outreach.common.ClientIpResolver;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -28,6 +29,7 @@ import java.io.IOException;
 public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
     private final AuthService authService;
+    private final ClientIpResolver clientIpResolver;
 
     @Value("${app.oauth2.success-redirect}")
     private String successRedirectUrl;
@@ -49,7 +51,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
             return;
         }
 
-        String ip = request.getRemoteAddr();
+        String ip = clientIpResolver.resolve(request);
         TokenResponse tokens = authService.handleOAuth2Login(email, providerId, provider, ip, response);
 
         // Access token in URL fragment (not logged by servers); refresh in HttpOnly cookie (already set)
@@ -61,6 +63,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         getRedirectStrategy().sendRedirect(request, response, redirectUrl);
     }
 
+    @org.springframework.lang.Nullable
     private String extractEmail(OAuth2User user, String provider) {
         if ("github".equals(provider)) {
             // GitHub may return email separately; the scope "user:email" provides it
@@ -71,6 +74,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         return email != null ? email.toString() : null;
     }
 
+    @org.springframework.lang.Nullable
     private String extractProviderId(OAuth2User user, String provider) {
         Object sub = user.getAttribute("sub");           // Google
         if (sub != null) return sub.toString();

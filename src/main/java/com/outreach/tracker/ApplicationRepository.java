@@ -56,6 +56,16 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID> 
     List<Application> findFollowUpsDue(@Param("userId") UUID userId,
                                        @Param("now") OffsetDateTime now);
 
+    @Query("""
+            SELECT COUNT(a) FROM Application a
+            WHERE a.user.id = :userId
+              AND a.currentStatus = com.outreach.tracker.AppStatus.applied
+              AND a.nextActionDue IS NOT NULL
+              AND a.nextActionDue < :now
+            """)
+    long countFollowUpsDue(@Param("userId") UUID userId,
+                           @Param("now") OffsetDateTime now);
+
     @Query(value = """
             SELECT * FROM applications
             WHERE deleted_at IS NULL
