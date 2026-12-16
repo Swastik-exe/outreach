@@ -22,7 +22,7 @@ export const tokenStore = {
 };
 
 // ── Refresh helper ────────────────────────────────────────────────────────────
-async function tryRefresh(): Promise<boolean> {
+export async function tryRefresh(): Promise<boolean> {
   if (_refreshing) return _refreshing;
 
   _refreshing = (async () => {
@@ -30,6 +30,9 @@ async function tryRefresh(): Promise<boolean> {
       const res = await fetch(`${BASE_URL}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
+        headers: {
+          'X-Requested-With': 'outreach',
+        },
       });
       if (res.status >= 500) {
         captureApiFailure('/auth/refresh', 'POST', 'server', res.status);
@@ -62,6 +65,7 @@ async function apiFetch<T>(
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    'X-Requested-With': 'outreach',
     ...(fetchOptions.headers as Record<string, string> | undefined),
   };
 
@@ -121,7 +125,9 @@ export async function apiUpload<T>(
   retried = false
 ): Promise<ApiResponse<T>> {
   const token = tokenStore.get();
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = {
+    'X-Requested-With': 'outreach',
+  };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   let res: Response;

@@ -76,8 +76,6 @@ public class SecurityConfig {
                     .httpStrictTransportSecurity(hsts -> hsts
                             .includeSubDomains(true)
                             .maxAgeInSeconds(31_536_000))
-                    .addHeaderWriter(new StaticHeadersWriter("Strict-Transport-Security",
-                            "max-age=31536000; includeSubDomains"))
                     .addHeaderWriter(new StaticHeadersWriter("Permissions-Policy",
                             "camera=(), microphone=(), geolocation=()"))
                     .contentSecurityPolicy(csp -> csp

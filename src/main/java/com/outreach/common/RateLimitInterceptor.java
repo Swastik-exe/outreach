@@ -20,6 +20,7 @@ public class RateLimitInterceptor implements HandlerInterceptor {
 
     private final ApiRateLimitService rateLimitService;
     private final ObjectMapper objectMapper;
+    private final ClientIpResolver clientIpResolver;
 
     @Override
     public boolean preHandle(HttpServletRequest request,
@@ -52,8 +53,6 @@ public class RateLimitInterceptor implements HandlerInterceptor {
         if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof String userId) {
             return "user:" + userId;
         }
-        // With server.forward-headers-strategy=framework, remoteAddr is the
-        // trusted client IP from the proxy — do not trust leftmost XFF.
-        return "ip:" + request.getRemoteAddr();
+        return "ip:" + clientIpResolver.resolve(request);
     }
 }
