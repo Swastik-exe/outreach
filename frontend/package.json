@@ -2,12 +2,17 @@
   "name": "frontend",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "clean": "rm -rf .next",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
@@ -15,22 +20,28 @@
     "clsx": "^2.1.1",
     "lucide-react": "^1.21.0",
     "next": "15.5.29",
-    "react": "^18",
-    "react-dom": "^18",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
     "recharts": "^3.9.0",
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "15.5.29",
+    "@eslint/eslintrc": "^3.3.7",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
     "playwright": "^1.61.1",
     "png-to-ico": "^3.0.2",
-    "postcss": "^8",
+    "postcss": "8.5.35",
     "sharp": "^0.35.3",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "postcss": "8.5.35"
   }
 }

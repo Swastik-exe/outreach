@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/auth';
 import { FullPageLoader } from '@/components/VortexLoader';
 import { LandingScoreMock } from '@/components/landing/LandingScoreMock';
+import { Logo } from '@/components/Logo';
 
 const FEATURES = [
   {
@@ -13,7 +14,7 @@ const FEATURES = [
     body: 'Every application, every stage, one calm list. Follow-up reminders before things go quiet — forward a confirmation email and we draft it for you to approve.',
     foot: 'Statuses are journey markers, never red flags.',
     iconBg: 'rgba(124,58,237,.14)',
-    iconColor: '#A78BFA',
+    iconColor: '#D4FF24',
     path: 'M3.5 5.5l1.5 1.5 2.5-2.5 M3.5 11.5l1.5 1.5 2.5-2.5 M3.5 17.5l1.5 1.5 2.5-2.5 M11.5 6H21 M11.5 12H21 M11.5 18H21',
   },
   {
@@ -21,7 +22,7 @@ const FEATURES = [
     body: 'Upload a PDF, get readiness scores plus prioritized fix suggestions from analysis (AI when available, otherwise a rule-based pass).',
     foot: 'Readiness signals — not a company\u2019s real ATS.',
     iconBg: 'rgba(45,212,191,.12)',
-    iconColor: '#2DD4BF',
+    iconColor: '#3EE08F',
     path: 'M13.5 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V8L13.5 3Z M13.5 3v5h5 M9.5 12.5h5 M9.5 16h5',
   },
   {
@@ -96,8 +97,7 @@ export default function Home() {
       >
         <div className="max-w-marketing mx-auto px-[clamp(16px,4vw,36px)] h-[60px] flex items-center gap-5">
           <Link href="#top" className="flex items-center gap-2.5 no-underline shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/logo-purple.svg" alt="" width={26} height={26} />
+            <Logo size={26} spin className="text-primary" />
             <span className="font-space font-semibold text-[16.5px] text-text">Outreach</span>
           </Link>
 
@@ -122,7 +122,7 @@ export default function Home() {
             </Link>
             <Link
               href="/register"
-              className="inline-flex items-center min-h-11 px-[15px] rounded-[9px] bg-primary text-white text-[13.5px] font-semibold no-underline ml-1.5 whitespace-nowrap hover:bg-primary-hover active:bg-primary-active transition-colors"
+              className="inline-flex items-center min-h-11 px-[15px] rounded-[9px] bg-primary text-bg text-[13.5px] font-semibold no-underline ml-1.5 whitespace-nowrap hover:bg-primary-hover active:bg-primary-active transition-colors"
             >
               Get started
             </Link>
@@ -150,7 +150,7 @@ export default function Home() {
             <div className="flex gap-3 mt-[26px] flex-wrap items-center">
               <Link
                 href="/register"
-                className="inline-flex items-center h-12 px-[22px] rounded-[11px] bg-primary text-white text-[15px] font-semibold no-underline whitespace-nowrap hover:bg-primary-hover active:bg-primary-active transition-colors"
+                className="inline-flex items-center h-12 px-[22px] rounded-[11px] bg-primary text-bg text-[15px] font-semibold no-underline whitespace-nowrap hover:bg-primary-hover active:bg-primary-active transition-colors"
               >
                 Get started free
               </Link>
@@ -237,7 +237,7 @@ export default function Home() {
               </div>
               <Link
                 href="/register"
-                className="inline-flex items-center h-12 px-[22px] rounded-[11px] bg-primary text-white text-[15px] font-semibold no-underline whitespace-nowrap hover:bg-primary-hover active:bg-primary-active transition-colors"
+                className="inline-flex items-center h-12 px-[22px] rounded-[11px] bg-primary text-bg text-[15px] font-semibold no-underline whitespace-nowrap hover:bg-primary-hover active:bg-primary-active transition-colors"
               >
                 Get started free
               </Link>
@@ -250,14 +250,7 @@ export default function Home() {
       <footer className="border-t border-border bg-surface">
         <div className="max-w-marketing mx-auto px-[clamp(16px,4vw,36px)] py-6 flex gap-4 items-center flex-wrap">
           <div className="flex items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/logo-white.svg"
-              alt=""
-              width={18}
-              height={18}
-              className="opacity-75"
-            />
+            <Logo size={18} className="text-primary opacity-75" />
             <span className="text-[13px] text-dim">
               Outreach · made for job seekers, priced for students
             </span>

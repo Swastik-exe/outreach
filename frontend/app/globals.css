@@ -4,26 +4,29 @@
 
 /* ── Design tokens (match design-reference) ───────────────────────────────── */
 :root {
-  --bg:           #050816;
-  --surface:      #0B1220;
-  --card:         #111827;
-  --border:       #22304A;
-  --inner:        #1B2740;
-  --hover-border: #33456B;
-  --row-hover:    #151E31;
-  --text:         #F8FAFC;
-  --text-muted:   #A5B4C3;
-  --text-dim:     #64748B;
-  --brand:        #7C3AED;
-  --brand-hover:  #8B5CF6;
-  --brand-active: #6D28D9;
-  --brand-light:  #A78BFA;
-  --brand-lighter:#C4B5FD;
-  --teal:         #2DD4BF;
-  --amber:        #F59E0B;
-  --success:      #10B981;
-  --success-lt:   #34D399;
-  --error:        #FB7185;
+  --bg:           #030407;
+  --surface:      #06080D;
+  --card:         #0A0D14;
+  --card-2:       #0E121B;
+  --border:       rgba(255,255,255,.08);
+  --inner:        #0A0D14;
+  --hover-border: rgba(255,255,255,.14);
+  --row-hover:    #0E121B;
+  --text:         #F4F6FA;
+  --text-muted:   #B8C0CC;
+  --text-dim:     #9AA3B2;
+  --brand:        #D4FF24;
+  --brand-hover:  #C4F01F;
+  --brand-active: #B0D51A;
+  --brand-light:  #D4FF24;
+  --brand-lighter:#D4FF24;
+  --signal:       #1558C9;
+  --signal-tint:  #4F8BFF;
+  --teal:         #3EE08F;
+  --amber:        #FFB020;
+  --success:      #3EE08F;
+  --success-lt:   #6EF0AE;
+  --error:        #FF7A7A;
 }
 
 /* ── Base ──────────────────────────────────────────────────────────────────── */
@@ -54,7 +57,19 @@ body {
 }
 
 ::selection {
-  background: rgba(124, 58, 237, 0.45);
+  background: rgba(212,255,36,.35);
+}
+
+.logo-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 1.2s linear;
+}
+
+@media (hover: hover) {
+  .logo-spin:hover {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -76,7 +91,7 @@ body {
 
 /* ── Focus ring — keyboard navigation ─────────────────────────────────────── */
 *:focus-visible {
-  outline: 2px solid #8B5CF6;
+  outline: 2px solid #C4F01F;
   outline-offset: 2px;
 }
 

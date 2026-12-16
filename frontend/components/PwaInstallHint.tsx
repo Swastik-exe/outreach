@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { Logo } from '@/components/Logo';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -16,7 +17,7 @@ function BenefitIcon({ children }: { children: React.ReactNode }) {
       height="15"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#2DD4BF"
+      stroke="#3EE08F"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -99,8 +100,7 @@ export function PwaInstallHint() {
       >
         <div className="flex items-center gap-3.5">
           <span className="shrink-0 w-14 h-14 rounded-[14px] bg-card border border-border flex items-center justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/logo-purple.svg" alt="" width={32} height={32} />
+            <Logo size={32} spin className="text-primary" />
           </span>
           <div className="flex-1 min-w-0">
             <span className="block font-space font-semibold text-[17px] text-text">
@@ -137,7 +137,7 @@ export function PwaInstallHint() {
           <button
             type="button"
             onClick={isIos ? dismiss : install}
-            className="w-full h-12 mt-5 rounded-[11px] border-none bg-primary text-white text-sm font-semibold hover:bg-primary-hover active:bg-primary-active transition-colors duration-150"
+            className="w-full h-12 mt-5 rounded-[11px] border-none bg-primary text-bg text-sm font-semibold hover:bg-primary-hover active:bg-primary-active transition-colors duration-150"
           >
             {installed
               ? 'Added to home screen'

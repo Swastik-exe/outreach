@@ -7,6 +7,7 @@ import { tokenStore } from '@/lib/api';
 import { decodeJwtPayload } from '@/lib/jwt';
 import { planLabel } from '@/lib/billing';
 import { cn } from '@/lib/utils';
+import { Logo } from '@/components/Logo';
 
 type NavId =
   | 'dashboard'
@@ -89,7 +90,7 @@ function NavLink({
         height="18"
         viewBox="0 0 24 24"
         fill="none"
-        stroke={active ? '#A78BFA' : '#64748B'}
+        stroke={active ? '#D4FF24' : '#7D8696'}
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -156,8 +157,7 @@ export function SideNav() {
         aria-label="Outreach home"
         className="flex items-center gap-2.5 px-2.5 pb-5 pt-1 no-underline rounded-lg"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/logo-purple.svg" alt="" width={26} height={26} />
+        <Logo size={26} spin className="text-primary" />
         <span className="font-space font-semibold text-[16.5px] text-text tracking-[0.01em]">
           Outreach
         </span>
@@ -212,7 +212,7 @@ export function SideNav() {
           height="18"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#64748B"
+          stroke="#7D8696"
           strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"

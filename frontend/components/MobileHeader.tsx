@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { tokenStore } from '@/lib/api';
 import { decodeJwtPayload } from '@/lib/jwt';
+import { Logo } from '@/components/Logo';
 
 const TITLE_MAP: { test: (p: string) => boolean; title: string }[] = [
   { test: (p) => p === '/dashboard', title: 'Dashboard' },
@@ -43,11 +44,10 @@ export function MobileHeader() {
         paddingTop: 'calc(10px + env(safe-area-inset-top))',
         paddingBottom: '10px',
         /* Solid fill — sticky backdrop-blur causes scroll jank */
-        background: '#050816',
+        background: '#030407',
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/assets/logo-purple.svg" alt="" width={22} height={22} />
+      <Logo size={22} spin className="text-primary" />
       <span className="font-space font-semibold text-base text-text">{title}</span>
       <span
         aria-hidden="true"

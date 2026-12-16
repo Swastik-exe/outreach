@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Logo } from '@/components/Logo';
 
-/** Shared auth chrome — matches Auth.dc.html (centered 400px card on #050816). */
+/** Shared auth chrome — matches Auth.dc.html (centered 400px card on #030407). */
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <main
@@ -20,8 +21,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         className="flex items-center gap-2.5 no-underline mb-[26px]"
         aria-label="Outreach home"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/logo-purple.svg" alt="" width={30} height={30} />
+        <Logo size={30} spin className="text-primary" />
         <span className="font-space font-semibold text-lg text-text">Outreach</span>
       </Link>
 
@@ -50,7 +50,7 @@ export const authLabelClass =
   'block text-[12.5px] font-semibold text-muted mb-1.5';
 
 export const authPrimaryBtnClass =
-  'w-full h-[46px] rounded-[10px] border-none bg-primary text-white text-[14.5px] font-semibold transition-colors duration-150 hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed';
+  'w-full h-[46px] rounded-[10px] border-none bg-primary text-bg text-[14.5px] font-semibold transition-colors duration-150 hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed';
 
 export const authSecondaryBtnClass =
   'w-full h-[42px] rounded-[10px] border-none bg-transparent text-muted text-[13.5px] font-medium transition-colors duration-150 hover:text-text';

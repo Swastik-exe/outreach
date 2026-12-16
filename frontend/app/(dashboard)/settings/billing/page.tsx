@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { api } from '@/lib/api';
 import { charmPrice, planLabel } from '@/lib/billing';
 import type { SubscriptionInfoResponse } from '@/lib/types';
 import { ApplicationSkeleton } from '@/components/tracker/ApplicationSkeleton';
 import { ErrorState } from '@/components/tracker/TrackerStates';
 import { cn } from '@/lib/utils';
+import { Logo } from '@/components/Logo';
 
 function usageBarColor(pct: number, atLimit: boolean): string {
   if (atLimit) return 'bg-amber';
@@ -110,7 +110,7 @@ export default function BillingSettingsPage() {
         className="bg-card border border-border rounded-2xl px-[22px] py-5 flex gap-4 items-center flex-wrap"
       >
         <span className="shrink-0 w-11 h-11 rounded-[13px] bg-primary/16 flex items-center justify-center">
-          <Image src="/assets/logo-purple.svg" alt="" width={24} height={24} />
+          <Logo size={24} className="text-primary" />
         </span>
         <div className="flex-1 min-w-[220px]">
           <div className="flex items-center gap-2.5 flex-wrap">
@@ -157,7 +157,7 @@ export default function BillingSettingsPage() {
         {(info.planTier === 'free' || info.expired) && (
           <Link
             href="/pricing"
-            className="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-4 rounded-[10px] text-sm font-semibold bg-primary text-white hover:bg-primary-hover"
+            className="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-4 rounded-[10px] text-sm font-semibold bg-primary text-bg hover:bg-primary-hover"
           >
             Upgrade plan
           </Link>
