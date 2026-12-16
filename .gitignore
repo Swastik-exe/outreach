@@ -14,7 +14,13 @@ target/
 *.rar
 
 # Environment — NEVER commit real secrets
-.env
+.env*
+!.env.example
+*.finalpass*
+local-preview.properties
+/.github/modernize/
+SHIP-REPORT.md
+PR-DESCRIPTION*.md
 
 # Local file storage (dev-only fallback for uploaded resumes — runtime data, not source)
 # Leading slash matters: anchors to repo root only, so it does NOT match
