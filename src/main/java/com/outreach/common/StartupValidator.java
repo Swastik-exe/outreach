@@ -71,6 +71,9 @@ public class StartupValidator implements ApplicationRunner {
                 System::getenv));
 
         if (isProd()) {
+            if (isBlank(System.getenv("JOBS_TICK_SECRET"))) {
+                log.warn("Production warning: JOBS_TICK_SECRET is unset; jobs tick endpoint is disabled.");
+            }
             if (isBlank(System.getenv("TURNSTILE_SECRET_KEY"))) {
                 log.warn("Production warning: TURNSTILE_SECRET_KEY is unset; bot verification is disabled.");
             }

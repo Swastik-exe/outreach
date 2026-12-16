@@ -49,6 +49,7 @@ public class SecurityConfig {
             "/api/v1/inbound-email/webhook",
             "/api/v1/webhooks/razorpay",
             "/api/v1/subscription/pricing",
+            "/internal/jobs/tick",
             "/login/oauth2/**",
             "/oauth2/**"
     };
