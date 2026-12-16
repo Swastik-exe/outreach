@@ -96,6 +96,7 @@ public class AiRouter {
         return ruleBased.analyze(redactedRequest);
     }
 
+    @org.springframework.lang.Nullable
     public AiTextResponse analyzeEmailText(String prompt, boolean externalAiAllowed) {
         if (!externalAiAllowed) return null;
         if (gemini.isEnabled() && !budget.isExhausted("gemini")) {

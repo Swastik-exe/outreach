@@ -98,7 +98,7 @@ export default function TrackerPage() {
       {!loading && followUps.length > 0 && (
         <section
           aria-labelledby="follow-ups-heading"
-          className="flex flex-wrap items-center gap-3.5 rounded-[14px] border border-primary-lt/35 bg-[linear-gradient(0deg,rgba(124,58,237,0.08),rgba(124,58,237,0.08)),#111827] px-[18px] py-4"
+          className="flex flex-wrap items-center gap-3.5 rounded-[14px] border border-primary-lt/35 bg-[linear-gradient(0deg,rgba(124,58,237,0.08),rgba(124,58,237,0.08)),#0A0D14] px-[18px] py-4"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/20">
             <svg
@@ -106,7 +106,7 @@ export default function TrackerPage() {
               height="17"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#A78BFA"
+              stroke="#D4FF24"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -147,7 +147,7 @@ export default function TrackerPage() {
       {!loading && drafts.length > 0 && (
         <a
           href="#drafts-section"
-          className="flex w-full cursor-pointer items-center gap-3.5 rounded-[14px] border border-teal/30 bg-[linear-gradient(0deg,rgba(45,212,191,0.07),rgba(45,212,191,0.07)),#111827] px-[18px] py-[15px] text-left transition-colors hover:border-teal/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex w-full cursor-pointer items-center gap-3.5 rounded-[14px] border border-teal/30 bg-[linear-gradient(0deg,rgba(45,212,191,0.07),rgba(45,212,191,0.07)),#0A0D14] px-[18px] py-[15px] text-left transition-colors hover:border-teal/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-teal/15">
             <svg
@@ -155,7 +155,7 @@ export default function TrackerPage() {
               height="17"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#2DD4BF"
+              stroke="#3EE08F"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -290,7 +290,7 @@ function FilterChip({
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         'active:bg-inner',
         active
-          ? 'border border-primary-lt/45 bg-primary/15 text-[#C4B5FD]'
+          ? 'border border-primary-lt/45 bg-primary/15 text-[#D4FF24]'
           : 'border border-border bg-transparent text-muted hover:border-hover-border',
       )}
     >
@@ -322,7 +322,7 @@ function PlusIcon() {
 
 const btnPrimary = cn(
   'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] px-[18px]',
-  'text-sm font-semibold text-white bg-primary transition-colors whitespace-nowrap',
+  'text-sm font-semibold text-bg bg-primary transition-colors whitespace-nowrap',
   'hover:bg-primary-hover active:bg-primary-active',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
 );

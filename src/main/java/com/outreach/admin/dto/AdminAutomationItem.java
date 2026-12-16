@@ -9,5 +9,9 @@ public record AdminAutomationItem(
         String lastStatus,
         double successRate7d,
         Integer itemsProcessed,
-        OffsetDateTime nextExpectedRun
+        OffsetDateTime nextExpectedRun,
+        OffsetDateTime lastSuccess,
+        Integer attempt,
+        OffsetDateTime nextRetry,
+        boolean deadLetter
 ) {}

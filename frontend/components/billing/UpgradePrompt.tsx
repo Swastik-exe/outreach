@@ -50,7 +50,7 @@ export function UpgradePrompt({ feature, lockedPreview, className }: UpgradeProm
           href="/pricing"
           className={cn(
             'inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[10px]',
-            'text-sm font-semibold bg-primary text-white hover:bg-primary-hover transition-colors',
+            'text-sm font-semibold bg-primary text-bg hover:bg-primary-hover transition-colors',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
           )}
         >

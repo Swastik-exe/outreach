@@ -16,11 +16,13 @@ public class UserEvent {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @org.springframework.lang.Nullable
     private UUID id;
 
     /** ON DELETE SET NULL — analytics events preserved for aggregate analysis after deletion. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
+    @org.springframework.lang.Nullable
     private User user;
 
     @Column(name = "event_name", nullable = false, length = 100)
@@ -28,8 +30,10 @@ public class UserEvent {
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "properties", columnDefinition = "jsonb")
+    @org.springframework.lang.Nullable
     private String properties;
 
     @Column(name = "created_at")
+    @org.springframework.lang.Nullable
     private OffsetDateTime createdAt;
 }

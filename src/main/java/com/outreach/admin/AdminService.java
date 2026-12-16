@@ -6,7 +6,6 @@ import com.outreach.admin.dto.AdminAutomationItem;
 import com.outreach.ai.AiInteractionRepository;
 import com.outreach.billing.PaymentEventRepository;
 import com.outreach.billing.SubscriptionRepository;
-import com.outreach.admin.AuditEventService;
 import com.outreach.common.exception.NotFoundException;
 import com.outreach.feedback.Feedback;
 import com.outreach.feedback.FeedbackRepository;
@@ -27,7 +26,6 @@ import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.UUID;
 import java.util.List;
-import java.util.Map;
 import java.util.ArrayList;
 
 @Service
@@ -46,37 +44,38 @@ public class AdminService {
     private final RedisConnectionFactory redisConnectionFactory;
     private final AuditEventService auditEventService;
     private final JobRunRepository jobRunRepository;
-
-    private static final Map<String, String> JOB_SCHEDULES = Map.ofEntries(
-            Map.entry("score-stale-recalc", "Daily 02:00 IST"),
-            Map.entry("score-history-snapshot", "Daily 02:30 IST"),
-            Map.entry("cohort_stats_recompute", "Daily 02:30 IST"),
-            Map.entry("draft_ttl_purge", "Daily 02:30 IST"),
-            Map.entry("subscription_expiry_sweep", "Daily 03:15 IST"),
-            Map.entry("expired_auth_purge", "Daily 03:45 IST"),
-            Map.entry("follow_up_reminder", "Daily 09:00 IST"),
-            Map.entry("weekly_digest", "Monday 07:00 IST"));
+    private final JobRegistry jobRegistry;
 
     @Transactional(readOnly = true)
     public List<AdminAutomationItem> getAutomation(UUID adminUserId) {
         adminAuthService.requirePlatformAdmin(adminUserId);
         OffsetDateTime cutoff = OffsetDateTime.now().minusDays(7);
         List<AdminAutomationItem> items = new ArrayList<>();
-        for (var entry : JOB_SCHEDULES.entrySet()) {
-            JobRun latest = jobRunRepository.findTopByJobNameOrderByStartedAtDesc(entry.getKey())
+        for (var job : jobRegistry.all().values().stream()
+                .sorted(java.util.Comparator.comparing(JobRegistry.JobDefinition::getName))
+                .toList()) {
+            JobRun latest = jobRunRepository.findTopByJobNameOrderByStartedAtDesc(job.getName())
                     .orElse(null);
-            long total = jobRunRepository.countByJobNameAndStartedAtAfter(entry.getKey(), cutoff);
+            JobRun lastSuccess = jobRunRepository
+                    .findTopByJobNameAndStatusOrderByStartedAtDesc(job.getName(), "SUCCESS")
+                    .orElse(null);
+            long total = jobRunRepository.countByJobNameAndStartedAtAfter(job.getName(), cutoff);
             long success = jobRunRepository.countByJobNameAndStatusAndStartedAtAfter(
-                    entry.getKey(), "SUCCESS", cutoff);
+                    job.getName(), "SUCCESS", cutoff);
             double rate = total == 0 ? 100.0 : (success * 100.0 / total);
             items.add(new AdminAutomationItem(
-                    entry.getKey(),
-                    entry.getValue(),
+                    job.getName(),
+                    job.getSchedule(),
                     latest != null ? latest.getStartedAt() : null,
                     latest != null ? latest.getStatus() : "NOT_RUN",
                     rate,
                     latest != null ? latest.getItemsProcessed() : null,
-                    null));
+                    lastSuccess != null
+                            ? lastSuccess.getStartedAt().plus(job.getInterval()) : null,
+                    lastSuccess != null ? lastSuccess.getStartedAt() : null,
+                    latest != null ? latest.getAttempt() : null,
+                    latest != null ? latest.getNextAttemptAt() : null,
+                    latest != null && "DEAD_LETTER".equals(latest.getStatus())));
         }
         return items;
     }

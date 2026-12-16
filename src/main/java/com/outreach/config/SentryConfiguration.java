@@ -50,7 +50,8 @@ public class SentryConfiguration {
         return event;
     }
 
-    static String redact(String value) {
+    @org.springframework.lang.Nullable
+    static String redact(@org.springframework.lang.Nullable String value) {
         if (value == null) {
             return null;
         }

@@ -64,6 +64,7 @@ spring.log
 
 # Design kit export (local visual source of truth — not shipped)
 /design-reference/
+.cursor/
 
 # JVM crash logs
 hs_err_pid*

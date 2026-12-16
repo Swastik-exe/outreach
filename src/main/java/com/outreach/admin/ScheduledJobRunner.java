@@ -3,6 +3,7 @@ package com.outreach.admin;
 import com.outreach.auth.EmailNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.env.Environment;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -11,8 +12,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.UUID;
 
 /**
  * Wraps {@code @Scheduled} job bodies — logs + increments {@link FailedJobTracker} on throw
@@ -28,6 +30,7 @@ public class ScheduledJobRunner {
     private final FailedJobTracker failedJobTracker;
     private final JobRunService jobRunService;
     private final EmailNotificationService emailNotificationService;
+    private final Environment environment;
 
     @Value("${app.alert.admin-email:}")
     private String adminEmail;
@@ -35,42 +38,54 @@ public class ScheduledJobRunner {
     @Value("${app.alert.webhook-url:}")
     private String alertWebhookUrl;
 
-    @Value("${app.alert.heartbeat-base-url:}")
-    private String heartbeatBaseUrl;
-
-    private final ConcurrentHashMap<String, java.time.Instant> alertTimes =
-            new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, Runnable> registeredTasks =
-            new ConcurrentHashMap<>();
+    private final ThreadLocal<RunContext> invocation = new ThreadLocal<>();
+    private final ThreadLocal<JobRun> activeRun = new ThreadLocal<>();
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();
 
     public void run(String jobName, Runnable task) {
-        run(jobName, task, null, 1);
+        run(jobName, task, () -> null, null);
     }
 
     public void run(String jobName, Runnable task, Integer itemsProcessed) {
-        run(jobName, task, itemsProcessed, 1);
+        run(jobName, task, () -> itemsProcessed, null);
     }
 
     public void runWithAssertion(String jobName, Runnable task,
-                                 Supplier<String> assertion) {
-        run(jobName, () -> {
-            task.run();
-            String assertionError = assertion.get();
-            if (assertionError != null && !assertionError.isBlank()) {
-                throw new IllegalStateException(assertionError);
-            }
-        }, null);
+                                 Function<JobRun, String> assertion) {
+        run(jobName, task, () -> null, assertion);
     }
 
-    public void run(String jobName, Runnable task, Integer itemsProcessed, int attempt) {
-        registeredTasks.put(jobName, task);
+    public void runWithAssertion(String jobName, Runnable task,
+                                 Supplier<Integer> itemsProcessed,
+                                 Function<JobRun, String> assertion) {
+        run(jobName, task, itemsProcessed, assertion);
+    }
+
+    private void run(String jobName, Runnable task, Supplier<Integer> itemsProcessed,
+                     Function<JobRun, String> assertion) {
+        RunContext context = invocation.get();
+        int attempt = context != null && context.jobName.equals(jobName)
+                ? context.attempt : 1;
+        if (context != null && context.jobName.equals(jobName)) {
+            context.runEntered = true;
+        }
         JobRun run = jobRunService.start(jobName, attempt);
+        activeRun.set(run);
         try {
             task.run();
-            jobRunService.finish(run.getId(), "SUCCESS", itemsProcessed, null);
+            Integer processed = itemsProcessed.get();
+            if (processed != null) {
+                run.setItemsProcessed(processed);
+            }
+            if (assertion != null) {
+                String assertionError = assertion.apply(run);
+                if (assertionError != null && !assertionError.isBlank()) {
+                    throw new IllegalStateException(assertionError);
+                }
+            }
+            jobRunService.finish(run.getId(), "SUCCESS", run.getItemsProcessed(), null);
             failedJobTracker.recordSuccess(jobName);
             pingHeartbeat(jobName);
         } catch (Exception e) {
@@ -79,37 +94,60 @@ public class ScheduledJobRunner {
             if (attempt < MAX_ATTEMPTS) {
                 jobRunService.scheduleRetry(run.getId(), attempt, summary);
             } else {
-                jobRunService.deadLetter(run.getId());
+                jobRunService.deadLetter(run.getId(), summary);
+                alertIfDue(jobName, summary);
             }
             failedJobTracker.recordFailure(jobName);
+        } finally {
+            activeRun.remove();
+        }
+    }
+
+    public JobRun currentRun() {
+        JobRun run = activeRun.get();
+        if (run == null) {
+            throw new IllegalStateException("No scheduled job is currently running");
+        }
+        return run;
+    }
+
+    public boolean runRegistered(String jobName, int attempt, Runnable task) {
+        RunContext context = new RunContext(jobName, attempt);
+        invocation.set(context);
+        try {
+            task.run();
+        } finally {
+            invocation.remove();
+        }
+        if (!context.runEntered) {
+            jobRunService.recordSkippedLocked(jobName, attempt);
+            return false;
+        }
+        return true;
+    }
+
+    public void deadLetter(UUID jobRunId, String jobName, String summary) {
+        jobRunService.deadLetter(jobRunId, summary);
+        alertIfDue(jobName, summary);
+    }
+
+    private void alertIfDue(String jobName, String summary) {
+        if (jobRunService.claimAlert(jobName)) {
             alert(jobName, summary);
         }
     }
 
-    public boolean rerun(String jobName, int attempt) {
-        Runnable task = registeredTasks.get(jobName);
-        if (task == null) return false;
-        run(jobName, task, null, attempt);
-        return true;
-    }
-
-    public boolean hasRegisteredTask(String jobName) {
-        return registeredTasks.containsKey(jobName);
-    }
-
     private void alert(String jobName, String summary) {
-        java.time.Instant now = java.time.Instant.now();
-        java.time.Instant previous = alertTimes.get(jobName);
-        if (previous != null && previous.plusSeconds(3600).isAfter(now)) {
-            return;
-        }
-        alertTimes.put(jobName, now);
         log.error("[Automation Alert] job={} error={}", jobName, summary);
         if (adminEmail != null && !adminEmail.isBlank()) {
-            emailNotificationService.sendEmail(
-                    adminEmail,
-                    "Outreach automation alert: " + jobName,
-                    "<p>Job: " + jobName + "</p><p>Error: " + summary + "</p>");
+            try {
+                emailNotificationService.sendEmail(
+                        adminEmail,
+                        "Outreach automation alert: " + jobName,
+                        "<p>Job: " + jobName + "</p><p>Error: " + summary + "</p>");
+            } catch (Exception e) {
+                log.warn("[Automation Alert] email failed for job={}", jobName, e);
+            }
         }
         if (alertWebhookUrl != null && !alertWebhookUrl.isBlank()) {
             try {
@@ -130,8 +168,9 @@ public class ScheduledJobRunner {
     }
 
     private void pingHeartbeat(String jobName) {
-        if (heartbeatBaseUrl == null || heartbeatBaseUrl.isBlank()) return;
-        String url = heartbeatBaseUrl + "/" + jobName;
+        String baseUrl = environment.getProperty("app.alert.heartbeat-base-url", "");
+        if (baseUrl == null || baseUrl.isBlank()) return;
+        String url = baseUrl + "/" + jobName;
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
@@ -148,5 +187,16 @@ public class ScheduledJobRunner {
         if (message == null || message.isBlank()) return "Job failed";
         String clean = message.replaceAll("[\\r\\n]+", " ").trim();
         return clean.length() <= 500 ? clean : clean.substring(0, 500);
+    }
+
+    private static final class RunContext {
+        private final String jobName;
+        private final int attempt;
+        private boolean runEntered;
+
+        private RunContext(String jobName, int attempt) {
+            this.jobName = jobName;
+            this.attempt = attempt;
+        }
     }
 }

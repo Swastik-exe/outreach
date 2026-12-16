@@ -227,14 +227,4 @@ public class EmailParseService {
         }
         return visible.toString();
     }
-
-    private static String jsonString(String value) {
-        return "\"" + value
-                .replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r")
-                .replace("\t", "\\t")
-                + "\"";
-    }
 }

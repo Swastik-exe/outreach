@@ -37,7 +37,7 @@ function CheckIcon({ dim }: { dim?: boolean }) {
       height="15"
       viewBox="0 0 24 24"
       fill="none"
-      stroke={dim ? '#64748B' : '#34D399'}
+      stroke={dim ? '#7D8696' : '#6EF0AE'}
       strokeWidth="2.2"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -245,12 +245,12 @@ export default function PricingPage() {
               className={cn(
                 'relative flex flex-col rounded-[18px] px-6 pt-[26px] pb-6 border-[1.5px]',
                 highlight
-                  ? 'bg-[linear-gradient(0deg,rgba(124,58,237,0.07),rgba(124,58,237,0.07)),#111827] border-primary-hover/55'
+                  ? 'bg-[linear-gradient(0deg,rgba(124,58,237,0.07),rgba(124,58,237,0.07)),#0A0D14] border-primary-hover/55'
                   : 'bg-card border-border',
               )}
             >
               {highlight && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center px-3.5 py-1 rounded-full bg-primary text-white text-[11.5px] font-bold tracking-wide whitespace-nowrap">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center px-3.5 py-1 rounded-full bg-primary text-bg text-[11.5px] font-bold tracking-wide whitespace-nowrap">
                   MOST POPULAR
                 </span>
               )}
@@ -296,7 +296,7 @@ export default function PricingPage() {
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     'disabled:opacity-50 disabled:cursor-not-allowed',
                     btnStyle === 'primary'
-                      ? 'bg-primary text-white hover:bg-primary-hover border-[1.5px] border-primary'
+                      ? 'bg-primary text-bg hover:bg-primary-hover border-[1.5px] border-primary'
                       : 'bg-surface border-[1.5px] border-hover-border text-text hover:border-primary/40',
                   )}
                 >
@@ -312,7 +312,7 @@ export default function PricingPage() {
       {/* Season pass banner */}
       <section
         aria-label="Season pass"
-        className="bg-[linear-gradient(0deg,rgba(245,158,11,0.06),rgba(245,158,11,0.06)),#111827] border border-amber/35 rounded-2xl px-[22px] py-5 flex gap-4 items-center flex-wrap"
+        className="bg-[linear-gradient(0deg,rgba(245,158,11,0.06),rgba(245,158,11,0.06)),#0A0D14] border border-amber/35 rounded-2xl px-[22px] py-5 flex gap-4 items-center flex-wrap"
       >
         <span className="shrink-0 w-10 h-10 rounded-xl bg-amber/14 flex items-center justify-center">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

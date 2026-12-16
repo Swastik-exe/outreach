@@ -13,8 +13,10 @@ public class SubmitFeedbackRequest {
     private String message;
 
     @Size(max = 120)
+    @org.springframework.lang.Nullable
     private String screen;
 
     @Pattern(regexp = "bug|feature", message = "type must be bug or feature")
+    @org.springframework.lang.Nullable
     private String type = "bug";
 }

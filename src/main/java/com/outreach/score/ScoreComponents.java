@@ -55,7 +55,8 @@ public final class ScoreComponents {
 
     // ── RESUME (0..250) ──────────────────────────────────────────────────────
 
-    public static ComponentResult computeResumeScore(Resume resume) {
+    public static ComponentResult computeResumeScore(
+            @org.springframework.lang.Nullable Resume resume) {
         if (resume == null || !Boolean.TRUE.equals(resume.getIsActive())) {
             return new ComponentResult(0, MAX_RESUME,
                     "No active resume uploaded",
@@ -90,7 +91,7 @@ public final class ScoreComponents {
      * @param outcomeMap applicationId → outcomes (from application_outcomes table)
      */
     public static ComponentResult computeApplicationsScore(
-            List<Application> apps,
+            @org.springframework.lang.Nullable List<Application> apps,
             Map<UUID, List<ApplicationOutcome>> outcomeMap) {
 
         if (apps == null || apps.isEmpty()) {
@@ -141,7 +142,7 @@ public final class ScoreComponents {
     }
 
     /** Points per progressed status — "applied" returns 0 (handled in appliedBucket). */
-    private static int progressionPoints(AppStatus s) {
+    private static int progressionPoints(@org.springframework.lang.Nullable AppStatus s) {
         if (s == null) return 0;
         return switch (s) {
             case applied              -> 0;   // intentionally 0; goes to appliedBucket
@@ -161,7 +162,7 @@ public final class ScoreComponents {
         };
     }
 
-    private static int outcomePoints(String outcome) {
+    private static int outcomePoints(@org.springframework.lang.Nullable String outcome) {
         if (outcome == null) return 0;
         return switch (outcome) {
             case "offer_got"               -> 15;
@@ -173,7 +174,8 @@ public final class ScoreComponents {
 
     // ── SKILLS (0..150, anti-gaming) ─────────────────────────────────────────
 
-    public static ComponentResult computeSkillsScore(List<UserSkill> skills) {
+    public static ComponentResult computeSkillsScore(
+            @org.springframework.lang.Nullable List<UserSkill> skills) {
         if (skills == null || skills.isEmpty()) {
             return new ComponentResult(0, MAX_SKILLS,
                     "No skills added",
@@ -223,7 +225,8 @@ public final class ScoreComponents {
 
     // ── PROFILE (0..150) ─────────────────────────────────────────────────────
 
-    public static ComponentResult computeProfileScore(UserProfile profile) {
+    public static ComponentResult computeProfileScore(
+            @org.springframework.lang.Nullable UserProfile profile) {
         if (profile == null) {
             return new ComponentResult(0, MAX_PROFILE,
                     "Profile not created",
@@ -241,7 +244,8 @@ public final class ScoreComponents {
 
     // ── GITHUB (0..150) ──────────────────────────────────────────────────────
 
-    public static ComponentResult computeGithubScore(UserProfile profile) {
+    public static ComponentResult computeGithubScore(
+            @org.springframework.lang.Nullable UserProfile profile) {
         if (profile == null || !Boolean.TRUE.equals(profile.getGithubConnected())) {
             return new ComponentResult(0, MAX_GITHUB,
                     "GitHub not connected",
@@ -277,7 +281,8 @@ public final class ScoreComponents {
 
     // ── CGPA (0..100) ────────────────────────────────────────────────────────
 
-    public static ComponentResult computeCgpaScore(UserProfile profile) {
+    public static ComponentResult computeCgpaScore(
+            @org.springframework.lang.Nullable UserProfile profile) {
         if (profile == null || profile.getCgpa() == null) {
             return new ComponentResult(0, MAX_CGPA,
                     "CGPA not provided",

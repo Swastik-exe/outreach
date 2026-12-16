@@ -76,7 +76,7 @@ export default function BreakdownPage() {
     return (
       <div className="max-w-score mx-auto w-full flex flex-col items-center justify-center min-h-[60vh] gap-3">
         <p className="text-error text-sm">{error}</p>
-        <Link href="/dashboard" className="text-primary-lt hover:text-[#C4B5FD] text-sm">
+        <Link href="/dashboard" className="text-primary-lt hover:text-[#D4FF24] text-sm">
           ← Back
         </Link>
       </div>
@@ -97,7 +97,7 @@ export default function BreakdownPage() {
             Six components, stale scores refresh overnight · every change explained in{' '}
             <Link
               href="/dashboard/history"
-              className="text-primary-lt no-underline hover:text-[#C4B5FD]"
+              className="text-primary-lt no-underline hover:text-[#D4FF24]"
             >
               History
             </Link>
@@ -108,7 +108,7 @@ export default function BreakdownPage() {
           style={{
             background: 'rgba(124,58,237,0.12)',
             borderColor: 'rgba(124,58,237,0.32)',
-            color: '#A78BFA',
+            color: '#D4FF24',
           }}
         >
           <span
@@ -131,7 +131,7 @@ export default function BreakdownPage() {
               className="h-full"
               style={{
                 width: `${seg.width}%`,
-                backgroundColor: BAR_COLORS[seg.key] ?? '#8B5CF6',
+                backgroundColor: BAR_COLORS[seg.key] ?? '#C4F01F',
                 opacity: i % 2 === 0 ? 1 : 0.85,
               }}
             />

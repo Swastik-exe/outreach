@@ -53,6 +53,7 @@ public class JwtService {
     }
 
     /** @return the user UUID from a valid token, or null if invalid/expired. */
+    @org.springframework.lang.Nullable
     public UUID extractUserId(String token) {
         try {
             Claims claims = Jwts.parser()

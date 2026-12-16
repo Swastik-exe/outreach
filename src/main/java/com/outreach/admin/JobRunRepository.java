@@ -13,6 +13,9 @@ import java.util.UUID;
 public interface JobRunRepository extends JpaRepository<JobRun, UUID> {
     Optional<JobRun> findTopByJobNameOrderByStartedAtDesc(String jobName);
 
+    Optional<JobRun> findTopByJobNameAndStatusOrderByStartedAtDesc(
+            String jobName, String status);
+
     @Query("""
             SELECT j FROM JobRun j
             WHERE j.jobName IN :names

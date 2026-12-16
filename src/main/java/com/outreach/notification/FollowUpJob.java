@@ -1,6 +1,7 @@
 package com.outreach.notification;
 
 import com.outreach.admin.ScheduledJobRunner;
+import com.outreach.admin.JobOutcomeAssertions;
 import com.outreach.tracker.Application;
 import com.outreach.tracker.ApplicationRepository;
 import com.outreach.admin.AutomationSettingsService;
@@ -8,13 +9,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.OffsetDateTime;
+import java.time.Duration;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Daily 09:00 IST job: find all 'applied' apps with next_action_due in the past
@@ -29,21 +31,24 @@ import java.util.concurrent.TimeUnit;
 public class FollowUpJob {
 
     private static final String REDIS_PREFIX = "followup:reminded:";
-    private static final long   REMIND_TTL_DAYS = 7;
-    private static final int    MAX_DRAFTS_PER_RUN = 500;  // guard against runaway DB scan
 
     private final ApplicationRepository appRepo;
     private final NotificationService   notifService;
     private final StringRedisTemplate   redis;
     private final ScheduledJobRunner    jobRunner;
     private final AutomationSettingsService automationSettingsService;
+    private final JobOutcomeAssertions outcomeAssertions;
+
+    @Value("${app.automation.follow-up-reminder-ttl:P7D}")
+    private Duration reminderTtl;
 
     @Scheduled(cron = "0 0 9 * * *", zone = "Asia/Kolkata")
     @SchedulerLock(name = "follow_up_reminder",
                    lockAtLeastFor = "PT5M",
                    lockAtMostFor  = "PT55M")
     public void run() {
-        jobRunner.run("follow_up_reminder", this::doRun);
+        jobRunner.runWithAssertion("follow_up_reminder", this::doRun,
+                outcomeAssertions::assertOutcome);
     }
 
     private void doRun() {
@@ -53,7 +58,8 @@ public class FollowUpJob {
         }
         log.info("FollowUpJob: scanning for overdue follow-ups (IST 09:00)");
 
-        OffsetDateTime now = OffsetDateTime.now(ZoneId.of("Asia/Kolkata"));
+        OffsetDateTime now = jobRunner.currentRun().getStartedAt()
+                .atZoneSameInstant(ZoneId.of("Asia/Kolkata")).toOffsetDateTime();
         List<Application> due = appRepo.findAllFollowUpsDue(now);
 
         log.info("FollowUpJob: {} apps overdue for follow-up", due.size());
@@ -80,7 +86,7 @@ public class FollowUpJob {
                 );
 
                 // Mark as reminded — TTL 7 days
-                redis.opsForValue().set(redisKey, "1", REMIND_TTL_DAYS, TimeUnit.DAYS);
+                redis.opsForValue().set(redisKey, "1", reminderTtl);
                 notified++;
 
             } catch (Exception e) {

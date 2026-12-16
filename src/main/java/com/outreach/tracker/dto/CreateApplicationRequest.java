@@ -7,14 +7,14 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 public record CreateApplicationRequest(
-        @NotBlank String company,
-        @NotBlank String role,
+        @org.springframework.lang.NonNull @NotBlank String company,
+        @org.springframework.lang.NonNull @NotBlank String role,
         /** manual | forwarded_email — defaults to "manual" if null */
-        String source,
-        @NotNull LocalDate appliedDate,
-        String jobUrl,
-        UUID resumeId,
-        String notes,
+        @org.springframework.lang.Nullable String source,
+        @org.springframework.lang.NonNull @NotNull LocalDate appliedDate,
+        @org.springframework.lang.Nullable String jobUrl,
+        @org.springframework.lang.Nullable UUID resumeId,
+        @org.springframework.lang.Nullable String notes,
         /** low | medium | high — defaults to "medium" if null */
-        String priority
+        @org.springframework.lang.Nullable String priority
 ) {}

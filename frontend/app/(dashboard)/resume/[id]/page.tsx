@@ -52,7 +52,7 @@ function ScoreMeter({
 
 function ReadinessDisplay({ score, source, fileName }: { score: number | null; source: string | null; fileName: string | null }) {
   const isBasic = source === 'rule_based';
-  const ringColor = '#7C3AED';
+  const ringColor = '#D4FF24';
   const r = 49;
   const circ = 2 * Math.PI * r;
   const dash = score != null ? (score / 100) * circ : 0;
@@ -61,7 +61,7 @@ function ReadinessDisplay({ score, source, fileName }: { score: number | null; s
     <div className="flex gap-4 items-center">
       <div className="relative w-[116px] h-[116px] shrink-0">
         <svg width="116" height="116" viewBox="0 0 116 116" role="img" aria-label={`Resume readiness ${score ?? 'not available'} of 100`}>
-          <circle cx="58" cy="58" r={r} fill="none" stroke="#22304A" strokeWidth="9" opacity="0.55" />
+          <circle cx="58" cy="58" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="9" opacity="0.55" />
           <circle
             cx="58"
             cy="58"
@@ -259,7 +259,7 @@ export default function ResumeDetailPage() {
                 )}
               >
                 {i < pollStep ? (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3EE08F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M4.5 12.5l5 5L19.5 7" />
                   </svg>
                 ) : i === pollStep ? (
@@ -296,7 +296,7 @@ export default function ResumeDetailPage() {
           <div className="flex gap-2.5 flex-wrap justify-center">
             <Link
               href="/resume"
-              className="h-11 px-[18px] rounded-[10px] bg-primary text-white text-sm font-semibold flex items-center hover:bg-primary-hover transition-colors"
+              className="h-11 px-[18px] rounded-[10px] bg-primary text-bg text-sm font-semibold flex items-center hover:bg-primary-hover transition-colors"
             >
               Try another file
             </Link>
@@ -330,12 +330,12 @@ export default function ResumeDetailPage() {
                 fileName={resume.fileName}
               />
               <div className="flex flex-col gap-2.5 border-t border-border pt-3.5">
-                <ScoreMeter label="Keyword match" value={resume.keywordScore} max={100} color="#8B5CF6" />
+                <ScoreMeter label="Keyword match" value={resume.keywordScore} max={100} color="#C4F01F" />
                 <ScoreMeter label="Impact & achievements" value={resume.impactScore} max={100} color="#F59E0B" />
-                <ScoreMeter label="Formatting" value={resume.formattingScore} max={100} color="#2DD4BF" />
+                <ScoreMeter label="Formatting" value={resume.formattingScore} max={100} color="#3EE08F" />
               </div>
               <div className="flex gap-2.5 items-start bg-surface border border-inner rounded-[10px] px-3 py-2.5">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 mt-0.5">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7D8696" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 mt-0.5">
                   <path d="M12 21a9 9 0 1 0-9-9 9 9 0 0 0 9 9Z M12 11v5 M12 8v.01" />
                 </svg>
                 <span className="text-[12.5px] text-muted text-pretty">
@@ -412,7 +412,7 @@ export default function ResumeDetailPage() {
                 disabled={analyzing}
                 className={cn(
                   'px-4 py-2 rounded-[10px] text-sm font-semibold min-h-[44px] transition-colors',
-                  'bg-primary text-white hover:bg-primary-hover',
+                  'bg-primary text-bg hover:bg-primary-hover',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                   'disabled:opacity-50 disabled:cursor-not-allowed',
                 )}

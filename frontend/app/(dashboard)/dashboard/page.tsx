@@ -334,7 +334,7 @@ export default function DashboardPage() {
                 style={{
                   background: 'rgba(165,180,195,0.10)',
                   borderColor: 'rgba(165,180,195,0.25)',
-                  color: '#A5B4C3',
+                  color: '#B8C0CC',
                 }}
               >
                 New today
@@ -377,7 +377,7 @@ export default function DashboardPage() {
             })}
             <Link
               href="/dashboard/breakdown"
-              className="self-end mt-0.5 text-[13px] font-semibold text-primary-lt no-underline px-1 py-1.5 rounded-md hover:text-[#C4B5FD] transition-colors duration-150"
+              className="self-end mt-0.5 text-[13px] font-semibold text-primary-lt no-underline px-1 py-1.5 rounded-md hover:text-[#D4FF24] transition-colors duration-150"
             >
               Full breakdown →
             </Link>
@@ -390,7 +390,7 @@ export default function DashboardPage() {
         aria-label="Next action"
         className="rounded-[14px] px-[22px] py-5 flex gap-4 items-start flex-wrap"
         style={{
-          background: 'linear-gradient(0deg, rgba(124,58,237,0.08), rgba(124,58,237,0.08)), #111827',
+          background: 'linear-gradient(0deg, rgba(124,58,237,0.08), rgba(124,58,237,0.08)), #0A0D14',
           border: '1px solid rgba(139,92,246,0.35)',
         }}
       >
@@ -400,7 +400,7 @@ export default function DashboardPage() {
             height="18"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#A78BFA"
+            stroke="#D4FF24"
             strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -426,7 +426,7 @@ export default function DashboardPage() {
         <div className="flex gap-2.5 items-center flex-wrap">
           <Link
             href={nextHref}
-            className="inline-flex items-center h-11 px-[18px] rounded-[10px] bg-primary text-white text-sm font-semibold no-underline whitespace-nowrap hover:bg-primary-hover active:bg-primary-active transition-colors duration-150"
+            className="inline-flex items-center h-11 px-[18px] rounded-[10px] bg-primary text-bg text-sm font-semibold no-underline whitespace-nowrap hover:bg-primary-hover active:bg-primary-active transition-colors duration-150"
           >
             {nextCta}
           </Link>
@@ -452,7 +452,7 @@ export default function DashboardPage() {
             <h2 className="m-0 font-space font-semibold text-[15px]">This week</h2>
             <Link
               href="/tracker"
-              className="ml-auto text-[12.5px] font-semibold text-primary-lt no-underline p-1 rounded-md hover:text-[#C4B5FD] transition-colors duration-150"
+              className="ml-auto text-[12.5px] font-semibold text-primary-lt no-underline p-1 rounded-md hover:text-[#D4FF24] transition-colors duration-150"
             >
               Tracker →
             </Link>
@@ -511,7 +511,7 @@ export default function DashboardPage() {
               </p>
               <Link
                 href="/tracker/add"
-                className="inline-flex items-center h-10 px-4 rounded-[10px] bg-primary text-white text-[13.5px] font-semibold no-underline hover:bg-primary-hover transition-colors duration-150"
+                className="inline-flex items-center h-10 px-4 rounded-[10px] bg-primary text-bg text-[13.5px] font-semibold no-underline hover:bg-primary-hover transition-colors duration-150"
               >
                 Add application
               </Link>
@@ -532,7 +532,7 @@ export default function DashboardPage() {
               <li>
                 <Link
                   href="/tracker"
-                  className="inline-flex mt-1 text-[12.5px] font-semibold text-primary-lt no-underline hover:text-[#C4B5FD]"
+                  className="inline-flex mt-1 text-[12.5px] font-semibold text-primary-lt no-underline hover:text-[#D4FF24]"
                 >
                   Open full tracker →
                 </Link>

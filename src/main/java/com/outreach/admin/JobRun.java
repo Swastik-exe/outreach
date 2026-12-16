@@ -17,6 +17,7 @@ public class JobRun {
 
     @Id
     @GeneratedValue
+    @org.springframework.lang.Nullable
     private UUID id;
 
     @Column(name = "job_name", nullable = false, length = 80)
@@ -26,23 +27,28 @@ public class JobRun {
     private OffsetDateTime startedAt;
 
     @Column(name = "finished_at")
+    @org.springframework.lang.Nullable
     private OffsetDateTime finishedAt;
 
     @Column(nullable = false, length = 20)
     private String status;
 
     @Column(name = "items_processed")
+    @org.springframework.lang.Nullable
     private Integer itemsProcessed;
 
     @Column(name = "error_summary", length = 500)
+    @org.springframework.lang.Nullable
     private String errorSummary;
 
     @Column(nullable = false)
     private Integer attempt;
 
     @Column(name = "next_attempt_at")
+    @org.springframework.lang.Nullable
     private OffsetDateTime nextAttemptAt;
 
     @Column(name = "dead_lettered_at")
+    @org.springframework.lang.Nullable
     private OffsetDateTime deadLetteredAt;
 }

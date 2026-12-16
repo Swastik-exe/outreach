@@ -16,7 +16,7 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body style={{ margin: 0, background: '#050816', color: '#E8EAF0', fontFamily: 'system-ui, sans-serif' }}>
+      <body style={{ margin: 0, background: '#030407', color: '#F4F6FA', fontFamily: 'system-ui, sans-serif' }}>
         <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24 }}>
           <div style={{ textAlign: 'center', maxWidth: 380 }}>
             <h1 style={{ fontSize: 22, margin: 0 }}>Something went wrong</h1>
@@ -32,7 +32,7 @@ export default function GlobalError({
                 padding: '0 20px',
                 borderRadius: 10,
                 border: 'none',
-                background: '#7C6BF0',
+                background: '#1558C9',
                 color: '#fff',
                 fontWeight: 600,
                 cursor: 'pointer',

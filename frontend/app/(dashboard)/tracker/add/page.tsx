@@ -301,7 +301,7 @@ const inputCls = cn(
 
 const btnPrimary = cn(
   'inline-flex items-center justify-center rounded-[10px] px-4',
-  'text-sm font-semibold text-white bg-primary transition-colors',
+  'text-sm font-semibold text-bg bg-primary transition-colors',
   'hover:bg-primary-hover disabled:opacity-50',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
 );

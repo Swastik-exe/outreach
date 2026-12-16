@@ -9,5 +9,6 @@ public class ComponentBreakdown {
     private int    max;
     private int    upside;
     private String reason;
+    @org.springframework.lang.Nullable
     private String nextAction;
 }

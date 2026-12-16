@@ -7,7 +7,6 @@ import com.outreach.admin.dto.AdminStatsResponse;
 import com.outreach.admin.dto.AdminAutomationItem;
 import com.outreach.admin.dto.AutomationOutboundResponse;
 import com.outreach.admin.dto.AutomationOutboundRequest;
-import com.outreach.admin.AdminAuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

@@ -46,7 +46,7 @@ export default function RegisterPage() {
               height="21"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#2DD4BF"
+              stroke="#3EE08F"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"

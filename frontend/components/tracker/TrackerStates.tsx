@@ -70,7 +70,7 @@ export function EmptyApplications() {
           height="22"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#A78BFA"
+          stroke="#D4FF24"
           strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -91,7 +91,7 @@ export function EmptyApplications() {
           href="/tracker/add"
           className={cn(
             'inline-flex h-11 items-center justify-center rounded-[10px] px-[18px]',
-            'text-sm font-semibold text-white bg-primary transition-colors',
+            'text-sm font-semibold text-bg bg-primary transition-colors',
             'hover:bg-primary-hover',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
           )}

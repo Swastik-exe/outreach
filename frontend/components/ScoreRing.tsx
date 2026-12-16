@@ -80,7 +80,7 @@ export function ScoreRing({ score, band, size = VIEW }: ScoreRingProps) {
           cy={VIEW / 2}
           r={R}
           fill="none"
-          stroke="#22304A"
+          stroke="rgba(255,255,255,.08)"
           strokeWidth={STROKE}
           opacity={0.55}
         />

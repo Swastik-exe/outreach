@@ -289,11 +289,11 @@ export default function SettingsPage() {
           className="fixed left-1/2 -translate-x-1/2 bottom-[calc(20px+env(safe-area-inset-bottom))] z-[70] flex items-center gap-2 bg-card border border-border rounded-xl px-4 py-2.5 text-[13.5px] font-medium text-text"
         >
           {toastTone === 'ok' ? (
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3EE08F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4.5 12.5l5 5L19.5 7" />
             </svg>
           ) : (
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D4FF24" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 8v5 M12 16.5v.01 M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
             </svg>
           )}
@@ -306,6 +306,6 @@ export default function SettingsPage() {
 
 const btnPrimary = cn(
   'inline-flex items-center justify-center h-12 px-[18px] rounded-[11px] text-[13.5px] font-semibold shrink-0',
-  'bg-primary text-white hover:bg-primary-hover transition-colors',
+  'bg-primary text-bg hover:bg-primary-hover transition-colors',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
 );

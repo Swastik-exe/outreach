@@ -102,7 +102,7 @@ function VerifyForm() {
               height="21"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#2DD4BF"
+              stroke="#3EE08F"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -167,7 +167,7 @@ function VerifyForm() {
               <button
                 type="submit"
                 disabled={resending}
-                className="border-none bg-transparent text-primary-lt font-semibold text-[13px] cursor-pointer p-0 hover:text-[#C4B5FD] disabled:opacity-50"
+                className="border-none bg-transparent text-primary-lt font-semibold text-[13px] cursor-pointer p-0 hover:text-[#D4FF24] disabled:opacity-50"
               >
                 {resending ? 'Sending…' : resendMsg || 'Resend'}
               </button>

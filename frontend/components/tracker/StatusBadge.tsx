@@ -15,14 +15,14 @@ const JOURNEY_STYLES: Record<
   { text: string; dot: string; bg: string; border: string }
 > = {
   saved: {
-    text: '#A5B4C3',
-    dot: '#64748B',
+    text: '#B8C0CC',
+    dot: '#7D8696',
     bg: 'rgba(100,116,139,0.12)',
     border: 'rgba(100,116,139,0.3)',
   },
   applied: {
-    text: '#A78BFA',
-    dot: '#8B5CF6',
+    text: '#D4FF24',
+    dot: '#C4F01F',
     bg: 'rgba(139,92,246,0.12)',
     border: 'rgba(139,92,246,0.3)',
   },
@@ -33,20 +33,20 @@ const JOURNEY_STYLES: Record<
     border: 'rgba(245,158,11,0.3)',
   },
   interview: {
-    text: '#2DD4BF',
-    dot: '#2DD4BF',
+    text: '#3EE08F',
+    dot: '#3EE08F',
     bg: 'rgba(45,212,191,0.12)',
     border: 'rgba(45,212,191,0.32)',
   },
   offer: {
-    text: '#34D399',
-    dot: '#10B981',
+    text: '#6EF0AE',
+    dot: '#3EE08F',
     bg: 'rgba(16,185,129,0.12)',
     border: 'rgba(16,185,129,0.3)',
   },
   closed: {
-    text: '#A5B4C3',
-    dot: '#64748B',
+    text: '#B8C0CC',
+    dot: '#7D8696',
     bg: 'rgba(100,116,139,0.12)',
     border: 'rgba(100,116,139,0.3)',
   },

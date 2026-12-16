@@ -17,11 +17,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -67,9 +65,10 @@ public class ApplicationService {
         // --- Build entity ---
         var user = userRepo.getReferenceById(userId);
 
-        AppSource source = req.source() != null
-                ? AppSource.valueOf(req.source().toLowerCase().trim())
-                : AppSource.manual;
+        String sourceValue = req.source();
+        AppSource source = sourceValue == null
+                ? AppSource.manual
+                : AppSource.valueOf(sourceValue.toLowerCase().trim());
 
         Application app = Application.builder()
                 .user(user)
@@ -87,8 +86,9 @@ public class ApplicationService {
                 .updatedAt(OffsetDateTime.now(ZoneOffset.UTC))
                 .build();
 
-        if (req.resumeId() != null) {
-            app.setResume(requireOwnedResume(req.resumeId(), userId));
+        UUID resumeId = req.resumeId();
+        if (resumeId != null) {
+            app.setResume(requireOwnedResume(resumeId, userId));
         }
 
         // Follow-up auto-due: 7 days after applied_date when status=applied
@@ -151,24 +151,35 @@ public class ApplicationService {
     public ApplicationResponse update(UUID id, UUID userId, UpdateApplicationRequest req) {
         Application app = requireOwned(id, userId);
 
-        if (req.company() != null) {
-            app.setCompany(req.company().trim());
-            app.setCompanyCanonical(Canonicalizer.canonicalize(req.company()));
+        String company = req.company();
+        if (company != null) {
+            app.setCompany(company.trim());
+            app.setCompanyCanonical(Canonicalizer.canonicalize(company));
         }
-        if (req.role() != null) {
-            app.setRole(req.role().trim());
-            app.setRoleCanonical(Canonicalizer.canonicalize(req.role()));
+        String role = req.role();
+        if (role != null) {
+            app.setRole(role.trim());
+            app.setRoleCanonical(Canonicalizer.canonicalize(role));
         }
-        if (req.appliedDate() != null) app.setAppliedDate(req.appliedDate());
-        if (req.jobUrl()      != null) app.setJobUrl(req.jobUrl());
-        if (req.notes()       != null) app.setNotes(req.notes());
-        if (req.priority()    != null) app.setPriority(req.priority());
-        if (req.recruiterName()  != null) app.setRecruiterName(req.recruiterName());
-        if (req.recruiterEmail() != null) app.setRecruiterEmail(req.recruiterEmail());
-        if (req.nextAction()     != null) app.setNextAction(req.nextAction());
-        if (req.nextActionDue()  != null) app.setNextActionDue(req.nextActionDue());
-        if (req.resumeId() != null) {
-            app.setResume(requireOwnedResume(req.resumeId(), userId));
+        var appliedDate = req.appliedDate();
+        if (appliedDate != null) app.setAppliedDate(appliedDate);
+        String jobUrl = req.jobUrl();
+        if (jobUrl != null) app.setJobUrl(jobUrl);
+        String notes = req.notes();
+        if (notes != null) app.setNotes(notes);
+        String priority = req.priority();
+        if (priority != null) app.setPriority(priority);
+        String recruiterName = req.recruiterName();
+        if (recruiterName != null) app.setRecruiterName(recruiterName);
+        String recruiterEmail = req.recruiterEmail();
+        if (recruiterEmail != null) app.setRecruiterEmail(recruiterEmail);
+        String nextAction = req.nextAction();
+        if (nextAction != null) app.setNextAction(nextAction);
+        OffsetDateTime nextActionDue = req.nextActionDue();
+        if (nextActionDue != null) app.setNextActionDue(nextActionDue);
+        UUID resumeId = req.resumeId();
+        if (resumeId != null) {
+            app.setResume(requireOwnedResume(resumeId, userId));
         }
         app.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
 
@@ -188,7 +199,8 @@ public class ApplicationService {
 
     @Transactional
     public ApplicationResponse updateStatus(UUID id, UUID userId,
-                                           StatusUpdateRequest req, String actor) {
+                                           StatusUpdateRequest req,
+                                           @org.springframework.lang.Nullable String actor) {
         Application app = requireOwned(id, userId);
 
         AppStatus newStatus = StatusMachine.parse(req.status());
@@ -337,7 +349,9 @@ public class ApplicationService {
                 .orElseThrow(() -> new NotFoundException("Resume not found"));
     }
 
-    private void appendTimeline(Application app, AppStatus status, String notes, String createdBy) {
+    private void appendTimeline(Application app, AppStatus status,
+                                @org.springframework.lang.Nullable String notes,
+                                String createdBy) {
         ApplicationTimeline entry = ApplicationTimeline.builder()
                 .application(app)
                 .status(status)

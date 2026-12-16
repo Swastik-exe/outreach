@@ -185,7 +185,7 @@ function UploadZone({ onFile }: { onFile: (f: File) => void }) {
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={(e) => { e.preventDefault(); setDragOver(false); handleFiles(e.dataTransfer.files); }}
-        className="h-11 px-[18px] rounded-[10px] bg-primary text-white text-sm font-semibold cursor-pointer hover:bg-primary-hover active:bg-primary-active transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover"
+        className="h-11 px-[18px] rounded-[10px] bg-primary text-bg text-sm font-semibold cursor-pointer hover:bg-primary-hover active:bg-primary-active transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-hover"
       >
         Choose a file
       </div>
@@ -225,7 +225,7 @@ function PollingOverlay({ message, step }: { message: string; step: number }) {
               )}
             >
               {i < step ? (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3EE08F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M4.5 12.5l5 5L19.5 7" />
                 </svg>
               ) : i === step ? (
@@ -375,7 +375,7 @@ export default function ResumePage() {
             <div className="text-[13px] text-dim mt-0.5">{subline}</div>
           </div>
           {!loading && resumes.length > 0 && (
-            <label className="inline-flex items-center gap-2 h-11 px-[18px] rounded-[10px] bg-primary text-white text-sm font-semibold cursor-pointer hover:bg-primary-hover active:bg-primary-active transition-colors whitespace-nowrap">
+            <label className="inline-flex items-center gap-2 h-11 px-[18px] rounded-[10px] bg-primary text-bg text-sm font-semibold cursor-pointer hover:bg-primary-hover active:bg-primary-active transition-colors whitespace-nowrap">
               <UploadIcon className="w-[15px] h-[15px]" />
               Upload new version
               <input
@@ -415,7 +415,7 @@ export default function ResumePage() {
                 type="button"
                 disabled={consentBusy}
                 onClick={() => updateConsent(true)}
-                className="h-10 px-4 rounded-[10px] bg-primary text-white text-[13.5px] font-semibold hover:bg-primary-hover disabled:opacity-60"
+                className="h-10 px-4 rounded-[10px] bg-primary text-bg text-[13.5px] font-semibold hover:bg-primary-hover disabled:opacity-60"
               >
                 {consentBusy ? 'Saving…' : 'Allow external AI'}
               </button>

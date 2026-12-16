@@ -27,10 +27,10 @@ import { cn } from '@/lib/utils';
 
 function timelineDotColor(status: string): string {
   if (['rejected', 'ghosted', 'withdrawn', 'offer_declined'].includes(status)) {
-    return '#64748B';
+    return '#7D8696';
   }
   if (['offer_received', 'offer_accepted'].includes(status)) {
-    return '#10B981';
+    return '#3EE08F';
   }
   if (
     [
@@ -41,12 +41,12 @@ function timelineDotColor(status: string): string {
       'shortlisted',
     ].includes(status)
   ) {
-    return '#2DD4BF';
+    return '#3EE08F';
   }
   if (['pending_oa', 'oa_submitted'].includes(status)) {
     return '#F59E0B';
   }
-  return '#8B5CF6';
+  return '#C4F01F';
 }
 
 export default function ApplicationDetailPage() {
@@ -253,7 +253,7 @@ export default function ApplicationDetailPage() {
       {app.nextActionDue && (
         <section
           aria-label="Follow-up"
-          className="flex flex-wrap items-center gap-3.5 rounded-[14px] border border-primary-lt/35 bg-[linear-gradient(0deg,rgba(124,58,237,0.08),rgba(124,58,237,0.08)),#111827] px-[18px] py-4"
+          className="flex flex-wrap items-center gap-3.5 rounded-[14px] border border-primary-lt/35 bg-[linear-gradient(0deg,rgba(124,58,237,0.08),rgba(124,58,237,0.08)),#0A0D14] px-[18px] py-4"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/20">
             <svg
@@ -261,7 +261,7 @@ export default function ApplicationDetailPage() {
               height="17"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#A78BFA"
+              stroke="#D4FF24"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -289,7 +289,7 @@ export default function ApplicationDetailPage() {
             <button
               type="button"
               onClick={handleMarkFollowedUp}
-              className="h-10 px-3.5 rounded-[10px] bg-primary text-white text-[12.5px] font-semibold hover:bg-primary-hover"
+              className="h-10 px-3.5 rounded-[10px] bg-primary text-bg text-[12.5px] font-semibold hover:bg-primary-hover"
             >
               Mark as followed up
             </button>
@@ -652,7 +652,7 @@ const inputCls = cn(
 
 const btnPrimary = cn(
   'inline-flex h-10 items-center justify-center rounded-[10px] px-4',
-  'text-[13.5px] font-semibold text-white bg-primary transition-colors',
+  'text-[13.5px] font-semibold text-bg bg-primary transition-colors',
   'hover:bg-primary-hover disabled:opacity-50',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
 );
